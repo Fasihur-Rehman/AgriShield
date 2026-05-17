@@ -596,6 +596,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   // ==================== MATCHED PROVIDERS & RECEIPTS ====================
   Widget _buildMatchedProviders(DiagnosticsController diagController, BookingController bookController) {
+    if (bookController.status == BookingStatus.enRoute || 
+        bookController.status == BookingStatus.completed || 
+        bookController.status == BookingStatus.dispute) {
+      return _buildEnRouteTracker(bookController);
+    }
+
     if (bookController.status == BookingStatus.idle || bookController.providers.isEmpty) {
       return const SizedBox.shrink();
     }
@@ -1045,6 +1051,128 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ),
             ),
           )
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEnRouteTracker(BookingController bookController) {
+    String statusTitle = "En-Route Tracking Dashboard";
+    Color headerColor = AppTheme.primaryGreen;
+    IconData headerIcon = Icons.directions_car;
+    String statusDesc = "Doctor is traveling to your coordinates...";
+
+    if (bookController.status == BookingStatus.completed) {
+      statusTitle = "Consultation Completed! ✅";
+      headerColor = Colors.green.shade700;
+      headerIcon = Icons.verified;
+      statusDesc = "Doctor arrived, crop has been successfully treated.";
+    } else if (bookController.status == BookingStatus.dispute) {
+      statusTitle = "Dispute Active 🚨";
+      headerColor = Colors.red.shade800;
+      headerIcon = Icons.gavel;
+      statusDesc = "Consultation canceled. Wallet refund successfully dispatched.";
+    }
+
+    return _buildCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(headerIcon, color: headerColor, size: 22),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  statusTitle,
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: headerColor),
+                ),
+              ),
+            ],
+          ),
+          const Divider(color: AppTheme.secondaryMint, height: 16),
+          Text(statusDesc, style: const TextStyle(fontSize: 11, color: AppTheme.textDark)),
+          const SizedBox(height: 12),
+          
+          if (bookController.status == BookingStatus.enRoute) ...[
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: const LinearProgressIndicator(
+                value: 0.65,
+                backgroundColor: AppTheme.secondaryMint,
+                valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primaryGreen),
+                minHeight: 6,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Doctor Lat: ${bookController.doctorLatitude.toStringAsFixed(4)}',
+                  style: const TextStyle(fontSize: 10, color: AppTheme.textMuted, fontFamily: 'monospace'),
+                ),
+                Text(
+                  'Lon: ${bookController.doctorLongitude.toStringAsFixed(4)}',
+                  style: const TextStyle(fontSize: 10, color: AppTheme.textMuted, fontFamily: 'monospace'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: const [
+                Text('Distance remaining:', style: TextStyle(fontSize: 10, color: AppTheme.textMuted)),
+                Text('1.4 km (ETA 4 min)', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppTheme.primaryGreen)),
+              ],
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton.icon(
+              onPressed: () => bookController.triggerNoShowDispute(),
+              icon: const Icon(Icons.cancel_outlined, size: 14),
+              label: const Text('Cancel & Request Dispute Refund', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red.shade50,
+                foregroundColor: Colors.red.shade800,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  side: BorderSide(color: Colors.red.shade200),
+                ),
+              ),
+            ),
+          ] else if (bookController.status == BookingStatus.completed) ...[
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(color: Colors.green.shade50, borderRadius: BorderRadius.circular(10)),
+              child: Text(
+                "Treatment summary: Puccinia Fungicide Spray completed. Yield protected: 96% confidence.",
+                style: TextStyle(color: Colors.green.shade800, fontSize: 11, fontWeight: FontWeight.w600),
+              ),
+            ),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: () => bookController.reset(),
+              style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primaryGreen, foregroundColor: Colors.white),
+              child: const Text("Return to Standby"),
+            )
+          ] else if (bookController.status == BookingStatus.dispute) ...[
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(color: Colors.red.shade50, borderRadius: BorderRadius.circular(10)),
+              child: Text(
+                bookController.disputeMessage,
+                style: TextStyle(color: Colors.red.shade800, fontSize: 11, fontWeight: FontWeight.w600),
+              ),
+            ),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: () => bookController.reset(),
+              style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primaryGreen, foregroundColor: Colors.white),
+              child: const Text("Return to Standby"),
+            )
+          ]
         ],
       ),
     );
