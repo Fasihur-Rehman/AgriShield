@@ -1,0 +1,21 @@
+name: agrishield_app
+description: "AgriShield - AI Service Orchestrator for Farmers"
+publish_to: 'none'
+version: 1.0.0+1
+environment:
+  sdk: '>=3.1.5 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.6
+  provider: ^6.1.1
+  http: ^1.2.0
+  dio: ^5.4.0
+  glassmorphism: ^3.0.0
+  google_fonts: ^6.2.1
+  flutter_tflite: ^1.0.1
+  speech_to_text: ^6.5.1
+  geolocator: ^11.0.0
+  google_maps_flutter: ^2.5.3
+flutter:
+  uses-material-design: true
