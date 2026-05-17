@@ -22,6 +22,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   final double _farmerLatitude = 33.6844;
   final double _farmerLongitude = 72.9892;
   String _currentLanguage = 'Urdu';
+  bool get isUrdu => _currentLanguage == 'Urdu';
   
   late AnimationController _micPulseController;
   late AnimationController _cameraPulseController;
@@ -291,12 +292,12 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       width: double.infinity,
       color: Colors.red.shade600,
       padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 20),
-      child: const Row(
+      child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.wifi_off, color: Colors.white, size: 14),
-          SizedBox(width: 8),
-          Text("You are offline. Running in local fallback mode.", style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+          const Icon(Icons.wifi_off, color: Colors.white, size: 14),
+          const SizedBox(width: 8),
+          Text(isUrdu ? "آپ آف لائن ہیں۔ مقامی فال بیک موڈ میں چل رہا ہے۔" : "You are offline. Running in local fallback mode.", style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
         ],
       ),
     );
@@ -317,9 +318,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Farm Location Coordinates', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                Text(isUrdu ? 'فارم کی لوکیشن' : 'Farm Location Coordinates', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                 const SizedBox(height: 2),
-                Text('G-13, Islamabad • $_farmerLatitude, $_farmerLongitude', style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                Text(isUrdu ? 'سیکٹر جی-13، اسلام آباد • $_farmerLatitude, $_farmerLongitude' : 'G-13, Islamabad • $_farmerLatitude, $_farmerLongitude', style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
               ],
             ),
           ),
@@ -333,7 +334,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text("Identify Plant Disease", style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppTheme.textDark)),
+        Text(isUrdu ? "پودے کی بیماری کی شناخت" : "Identify Plant Disease", style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppTheme.textDark)),
         const SizedBox(height: 10),
         Row(
           children: [
@@ -362,18 +363,18 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           child: diagController.leafImage != null
                               ? Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
-                                  children: const [
-                                    Icon(Icons.check_circle, color: AppTheme.primaryGreen, size: 30),
-                                    SizedBox(height: 6),
-                                    Text("Leaf Captured", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
+                                  children: [
+                                    const Icon(Icons.check_circle, color: AppTheme.primaryGreen, size: 30),
+                                    const SizedBox(height: 6),
+                                    Text(isUrdu ? "پتے کی تصویر لی گئی" : "Leaf Captured", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
                                   ],
                                 )
                               : Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Icon(Icons.camera_alt, color: AppTheme.primaryGreen, size: 30),
+                                    const Icon(Icons.camera_alt, color: AppTheme.primaryGreen, size: 30),
                                     const SizedBox(height: 6),
-                                    const Text("Snap Crop Leaf", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
+                                    Text(isUrdu ? "فصل کے پتے کی تصویر لیں" : "Snap Crop Leaf", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
                                   ],
                                 ),
                         ),
@@ -408,11 +409,14 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                         child: Container(
                           height: 90,
                           decoration: BoxDecoration(
-                            color: _isRecordingVoice ? Colors.red.shade50 : Colors.white,
+                            gradient: _isRecordingVoice 
+                              ? const LinearGradient(colors: [Color(0xFFE53935), Color(0xFFFF5252)], begin: Alignment.topLeft, end: Alignment.bottomRight)
+                              : null,
+                            color: _isRecordingVoice ? null : Colors.white,
                             borderRadius: BorderRadius.circular(12),
                             boxShadow: [
                               if (_isRecordingVoice)
-                                BoxShadow(color: Colors.red.withOpacity(shadowOpacity), blurRadius: 20, spreadRadius: 4),
+                                BoxShadow(color: Colors.red.withOpacity(shadowOpacity + 0.3), blurRadius: 25, spreadRadius: 5),
                             ],
                           ),
                           alignment: Alignment.center,
@@ -421,16 +425,16 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                             children: [
                               Icon(
                                 _isRecordingVoice ? Icons.mic : Icons.mic_none_outlined,
-                                color: _isRecordingVoice ? Colors.red : AppTheme.textMuted,
+                                color: _isRecordingVoice ? Colors.white : AppTheme.textMuted,
                                 size: 30,
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                _isRecordingVoice ? "Recording..." : "Hold to Record", 
+                                _isRecordingVoice ? (isUrdu ? "ریکارڈ ہو رہا ہے..." : "Recording...") : (isUrdu ? "آواز ریکارڈ کریں" : "Hold to Record"), 
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold, 
                                   fontSize: 11,
-                                  color: _isRecordingVoice ? Colors.red.shade800 : AppTheme.textDark,
+                                  color: _isRecordingVoice ? Colors.white : AppTheme.textDark,
                                 )
                               ),
                             ],
@@ -502,7 +506,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Financial Budget Limit (PKR)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+          Text(isUrdu ? 'مالی بجٹ کی حد (روپے)' : 'Financial Budget Limit (PKR)', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
           const SizedBox(height: 8),
           Row(
             children: [
@@ -512,7 +516,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   keyboardType: TextInputType.number,
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                   decoration: InputDecoration(
-                    hintText: "Enter budget limit",
+                    hintText: isUrdu ? "بجٹ کی حد درج کریں" : "Enter budget limit",
                     filled: true,
                     fillColor: AppTheme.bgOffWhite,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -530,7 +534,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   elevation: 0,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 ),
-                child: const Text('Safety Net (0)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
+                child: Text(isUrdu ? 'مفت علاج (0)' : 'Safety Net (0)', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
               ),
             ],
           ),
@@ -555,7 +559,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       ),
       child: diagController.status == DiagnosticStatus.loading
           ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-          : const Text('🔍 Run AI Crop Diagnosis', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+          : Text(isUrdu ? '🔍 اے آئی سے تشخیص کریں' : '🔍 Run AI Crop Diagnosis', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
     );
   }
 
@@ -687,7 +691,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             ),
             child: bookController.status == BookingStatus.matching
                 ? const SizedBox(height: 14, width: 14, child: CircularProgressIndicator(color: AppTheme.primaryGreen, strokeWidth: 2))
-                : const Text('🤝 Search for nearby doctors', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
+                : Text(isUrdu ? '🤝 قریبی ڈاکٹروں کو تلاش کریں' : '🤝 Search for nearby doctors', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
           )
         ],
       ),
