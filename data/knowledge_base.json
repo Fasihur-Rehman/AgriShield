@@ -1,0 +1,92 @@
+[
+  {
+    "disease_id": "dis-001",
+    "disease_name": "Wheat Yellow Rust",
+    "symptoms_urdu": "گندم کے پتوں پر پیلے رنگ کا پاؤڈر یا دھبے بن جانا۔",
+    "symptoms_roman_urdu": "gandum ke paton pe peela powder ya peele dhabe ban jana",
+    "symptoms_english": "Yellow stripe-like pustules or powder appearing on wheat leaves.",
+    "causes": "Fungal pathogen Puccinia striiformis under cool, humid weather.",
+    "treatments": [
+      "Spray Tebuconazole 250 EC at 200 ml per acre.",
+      "Use disease-resistant seed varieties such as Faisalabad-08 or Galaxy-13.",
+      "Avoid excessive nitrogen fertilization."
+    ],
+    "urgency_level": "High",
+    "contagion_rate": "High"
+  },
+  {
+    "disease_id": "dis-002",
+    "disease_name": "Cotton Leaf Curl Virus (CLCuV)",
+    "symptoms_urdu": "کپاس کے پتوں کا اوپر کی طرف مڑ جانا اور رگوں کا موٹا ہو جانا۔",
+    "symptoms_roman_urdu": "kapas ke patay uper ki taraf mur jana aur ragen moti ho jana",
+    "symptoms_english": "Upward curling of leaves, thickening of leaf veins, and enations on the underside.",
+    "causes": "Begomovirus transmitted by the silverfly/whitefly (Bemisia tabaci).",
+    "treatments": [
+      "Spray Diafenthiuron at 200 ml per acre to control whiteflies.",
+      "Eradicate host weeds (e.g. Peeli Booti) around the field boundary.",
+      "Apply potassium-rich fertilizers to enhance crop immunity."
+    ],
+    "urgency_level": "High",
+    "contagion_rate": "High"
+  },
+  {
+    "disease_id": "dis-003",
+    "disease_name": "Rice Blast",
+    "symptoms_urdu": "چاول کے پتوں اور تنوں پر آنکھ کی شکل کے بھورے دھبے بننا۔",
+    "symptoms_roman_urdu": "chawal ke paton aur tanon par aankh ki shakal ke bhure dhabe banna",
+    "symptoms_english": "Diamond or eye-shaped lesions with grey centers and brown borders on leaves and nodes.",
+    "causes": "Fungus Magnaporthe oryzae thriving in warm, damp environments.",
+    "treatments": [
+      "Apply Tricyclazole 75 WP at 120 grams per acre.",
+      "Ensure proper water management; do not let the soil dry out excessively.",
+      "Burn infected crop residue after harvest to prevent spore hibernation."
+    ],
+    "urgency_level": "High",
+    "contagion_rate": "High"
+  },
+  {
+    "disease_id": "dis-004",
+    "disease_name": "Wheat Loose Smut",
+    "symptoms_urdu": "گندم کے سٹوں کا کالا پاؤڈر بن کر اڑ جانا۔",
+    "symptoms_roman_urdu": "gandum ke sitton ka kala powder ban kar ur jana",
+    "symptoms_english": "Spikes turn into a dark, black olive-green powdery mass of spores instead of grain.",
+    "causes": "Ustilago tritici fungus infecting seeds internally.",
+    "treatments": [
+      "Treat seeds with Carboxin + Thiram (Vitavax) at 2.5g per kg before sowing.",
+      "Manually remove and bury infected ears in plastic bags before spores disperse.",
+      "Use certified smut-free seed stocks."
+    ],
+    "urgency_level": "Medium",
+    "contagion_rate": "Medium"
+  },
+  {
+    "disease_id": "dis-005",
+    "disease_name": "Cotton Aphids infestation",
+    "symptoms_urdu": "پتوں کی نچلی سطح پر چھوٹے ہرے کیڑے اور چمکدار لیسدار مادہ ہونا۔",
+    "symptoms_roman_urdu": "paton ki nichli satah par chote hare keere aur lachakdar lesdar mada hona",
+    "symptoms_english": "Clusters of tiny green/black insects on undersides of leaves, accompanied by sticky honeydew.",
+    "causes": "Aphis gossypii population explosion in warm, dry weather.",
+    "treatments": [
+      "Spray Imidacloprid at 100 ml per acre.",
+      "Conserve natural predators like ladybird beetles and lacewings.",
+      "Sprinkle water under high pressure to physically dislodge aphids."
+    ],
+    "urgency_level": "Medium",
+    "contagion_rate": "Medium"
+  },
+  {
+    "disease_id": "dis-006",
+    "disease_name": "Potato Late Blight",
+    "symptoms_urdu": "آلو کے پتوں پر کالے اور گیلے دھبے اور نیچے سفید جالا بننا۔",
+    "symptoms_roman_urdu": "aloo ke paton par kale aur geele dhabe aur neeche safed jala banna",
+    "symptoms_english": "Dark, water-soaked lesions on leaves and stems, with white fuzzy mold growing beneath.",
+    "causes": "Oomycete pathogen Phytophthora infestans during cold, foggy, and wet conditions.",
+    "treatments": [
+      "Spray Metalaxyl + Mancozeb (Ridomil Gold) at 250g per acre.",
+      "Ensure excellent field drainage and avoid overhead sprinkler irrigation.",
+      "Harvest only mature, healthy tubers and store in well-ventilated dry cold storage."
+    ],
+    "urgency_level": "High",
+    "contagion_rate": "High"
+  }
+]

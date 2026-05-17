@@ -1,0 +1,1093 @@
+[
+  {
+    "provider_id": "prov-001",
+    "name": "Dr. Zafar Cheema",
+    "role": "Crop Doctor",
+    "rating": 4.9,
+    "review_recency_days": 1,
+    "reliability_score": 0.91,
+    "cancellation_rate": 0.07,
+    "skills": [
+      "Foliar Fungicide Application",
+      "Organic Crop Advisory",
+      "Wheat Disease Diagnostic"
+    ],
+    "location": {
+      "latitude": 33.75249,
+      "longitude": 72.91835
+    },
+    "standard_fee": 1500,
+    "provider_type": "commercial",
+    "capacity": 3,
+    "active_workload": 3
+  },
+  {
+    "provider_id": "prov-002",
+    "name": "Dr. Zafar Abbasi",
+    "role": "Crop Doctor",
+    "rating": 4.4,
+    "review_recency_days": 14,
+    "reliability_score": 0.88,
+    "cancellation_rate": 0.06,
+    "skills": [
+      "Vegetable Pathology",
+      "Whitefly Management"
+    ],
+    "location": {
+      "latitude": 32.1026,
+      "longitude": 72.67228
+    },
+    "standard_fee": 500,
+    "provider_type": "commercial",
+    "capacity": 3,
+    "active_workload": 1
+  },
+  {
+    "provider_id": "prov-003",
+    "name": "Dr. Rashid Iqbal",
+    "role": "Crop Doctor",
+    "rating": 4.7,
+    "review_recency_days": 22,
+    "reliability_score": 0.87,
+    "cancellation_rate": 0.08,
+    "skills": [
+      "Wheat Disease Diagnostic",
+      "Foliar Fungicide Application"
+    ],
+    "location": {
+      "latitude": 30.2365,
+      "longitude": 71.5881
+    },
+    "standard_fee": 800,
+    "provider_type": "commercial",
+    "capacity": 6,
+    "active_workload": 1
+  },
+  {
+    "provider_id": "prov-004",
+    "name": "Dr. Haroon Jatoi",
+    "role": "NGO Volunteer Consultant",
+    "rating": 4.6,
+    "review_recency_days": 28,
+    "reliability_score": 0.97,
+    "cancellation_rate": 0.07,
+    "skills": [
+      "Wheat Disease Diagnostic",
+      "Cotton Pest Control",
+      "Foliar Fungicide Application",
+      "Rice Blast Treatment"
+    ],
+    "location": {
+      "latitude": 32.07981,
+      "longitude": 72.68159
+    },
+    "standard_fee": 0,
+    "provider_type": "philanthropist",
+    "capacity": 6,
+    "active_workload": 3
+  },
+  {
+    "provider_id": "prov-005",
+    "name": "Dr. Ali Iqbal",
+    "role": "Crop Doctor",
+    "rating": 4.5,
+    "review_recency_days": 18,
+    "reliability_score": 0.97,
+    "cancellation_rate": 0.06,
+    "skills": [
+      "Vegetable Pathology",
+      "Soil Nutrition Assessment",
+      "Rice Blast Treatment",
+      "Foliar Fungicide Application"
+    ],
+    "location": {
+      "latitude": 33.60643,
+      "longitude": 72.94331
+    },
+    "standard_fee": 1200,
+    "provider_type": "commercial",
+    "capacity": 7,
+    "active_workload": 0
+  },
+  {
+    "provider_id": "prov-006",
+    "name": "Dr. Usman Jatoi",
+    "role": "Crop Doctor",
+    "rating": 4.1,
+    "review_recency_days": 7,
+    "reliability_score": 0.99,
+    "cancellation_rate": 0.08,
+    "skills": [
+      "Foliar Fungicide Application",
+      "Soil Nutrition Assessment"
+    ],
+    "location": {
+      "latitude": 30.131,
+      "longitude": 71.48003
+    },
+    "standard_fee": 500,
+    "provider_type": "commercial",
+    "capacity": 8,
+    "active_workload": 3
+  },
+  {
+    "provider_id": "prov-007",
+    "name": "Dr. Rashid Iqbal",
+    "role": "Crop Doctor",
+    "rating": 4.5,
+    "review_recency_days": 14,
+    "reliability_score": 0.95,
+    "cancellation_rate": 0.02,
+    "skills": [
+      "Rice Blast Treatment",
+      "Wheat Disease Diagnostic",
+      "Vegetable Pathology",
+      "Whitefly Management"
+    ],
+    "location": {
+      "latitude": 32.04534,
+      "longitude": 72.73832
+    },
+    "standard_fee": 2000,
+    "provider_type": "commercial",
+    "capacity": 5,
+    "active_workload": 1
+  },
+  {
+    "provider_id": "prov-008",
+    "name": "Dr. Bilal Khan",
+    "role": "NGO Volunteer Consultant",
+    "rating": 4.4,
+    "review_recency_days": 7,
+    "reliability_score": 0.89,
+    "cancellation_rate": 0.06,
+    "skills": [
+      "Vegetable Pathology",
+      "Organic Crop Advisory",
+      "Foliar Fungicide Application",
+      "Cotton Pest Control"
+    ],
+    "location": {
+      "latitude": 32.10843,
+      "longitude": 72.66351
+    },
+    "standard_fee": 0,
+    "provider_type": "philanthropist",
+    "capacity": 7,
+    "active_workload": 2
+  },
+  {
+    "provider_id": "prov-009",
+    "name": "Dr. Zafar Cheema",
+    "role": "Crop Doctor",
+    "rating": 4.2,
+    "review_recency_days": 1,
+    "reliability_score": 0.92,
+    "cancellation_rate": 0.05,
+    "skills": [
+      "Cotton Pest Control",
+      "Soil Nutrition Assessment"
+    ],
+    "location": {
+      "latitude": 32.08903,
+      "longitude": 72.68319
+    },
+    "standard_fee": 800,
+    "provider_type": "commercial",
+    "capacity": 8,
+    "active_workload": 2
+  },
+  {
+    "provider_id": "prov-010",
+    "name": "Dr. Shakeel Abbasi",
+    "role": "Crop Doctor",
+    "rating": 4.6,
+    "review_recency_days": 13,
+    "reliability_score": 0.91,
+    "cancellation_rate": 0.02,
+    "skills": [
+      "Soil Nutrition Assessment",
+      "Wheat Disease Diagnostic"
+    ],
+    "location": {
+      "latitude": 33.72871,
+      "longitude": 72.9264
+    },
+    "standard_fee": 1200,
+    "provider_type": "commercial",
+    "capacity": 5,
+    "active_workload": 1
+  },
+  {
+    "provider_id": "prov-011",
+    "name": "Dr. Muhammad Khan",
+    "role": "Crop Doctor",
+    "rating": 4.6,
+    "review_recency_days": 25,
+    "reliability_score": 0.94,
+    "cancellation_rate": 0.05,
+    "skills": [
+      "Cotton Pest Control",
+      "Rice Blast Treatment"
+    ],
+    "location": {
+      "latitude": 33.63021,
+      "longitude": 73.01452
+    },
+    "standard_fee": 1500,
+    "provider_type": "commercial",
+    "capacity": 3,
+    "active_workload": 2
+  },
+  {
+    "provider_id": "prov-012",
+    "name": "Dr. Ahmad Awan",
+    "role": "NGO Volunteer Consultant",
+    "rating": 5.0,
+    "review_recency_days": 24,
+    "reliability_score": 0.94,
+    "cancellation_rate": 0.01,
+    "skills": [
+      "Soil Nutrition Assessment",
+      "Foliar Fungicide Application",
+      "Vegetable Pathology"
+    ],
+    "location": {
+      "latitude": 32.05581,
+      "longitude": 72.67813
+    },
+    "standard_fee": 0,
+    "provider_type": "philanthropist",
+    "capacity": 7,
+    "active_workload": 3
+  },
+  {
+    "provider_id": "prov-013",
+    "name": "Dr. Nabeel Mahmood",
+    "role": "Crop Doctor",
+    "rating": 4.7,
+    "review_recency_days": 16,
+    "reliability_score": 0.86,
+    "cancellation_rate": 0.07,
+    "skills": [
+      "Cereal Rust Specialization",
+      "Foliar Fungicide Application",
+      "Whitefly Management",
+      "Organic Crop Advisory"
+    ],
+    "location": {
+      "latitude": 33.73049,
+      "longitude": 73.06555
+    },
+    "standard_fee": 800,
+    "provider_type": "commercial",
+    "capacity": 5,
+    "active_workload": 1
+  },
+  {
+    "provider_id": "prov-014",
+    "name": "Dr. Rashid Chaudhry",
+    "role": "Crop Doctor",
+    "rating": 4.1,
+    "review_recency_days": 27,
+    "reliability_score": 0.95,
+    "cancellation_rate": 0.0,
+    "skills": [
+      "Rice Blast Treatment",
+      "Cotton Pest Control"
+    ],
+    "location": {
+      "latitude": 33.74774,
+      "longitude": 73.06857
+    },
+    "standard_fee": 1500,
+    "provider_type": "commercial",
+    "capacity": 7,
+    "active_workload": 1
+  },
+  {
+    "provider_id": "prov-015",
+    "name": "Dr. Kamran Khan",
+    "role": "Crop Doctor",
+    "rating": 4.7,
+    "review_recency_days": 4,
+    "reliability_score": 0.87,
+    "cancellation_rate": 0.07,
+    "skills": [
+      "Wheat Disease Diagnostic",
+      "Cotton Pest Control"
+    ],
+    "location": {
+      "latitude": 32.1518,
+      "longitude": 72.68726
+    },
+    "standard_fee": 1000,
+    "provider_type": "commercial",
+    "capacity": 6,
+    "active_workload": 0
+  },
+  {
+    "provider_id": "prov-016",
+    "name": "Dr. Tariq Awan",
+    "role": "NGO Volunteer Consultant",
+    "rating": 4.8,
+    "review_recency_days": 28,
+    "reliability_score": 0.98,
+    "cancellation_rate": 0.04,
+    "skills": [
+      "Wheat Disease Diagnostic",
+      "Whitefly Management"
+    ],
+    "location": {
+      "latitude": 30.21822,
+      "longitude": 71.58949
+    },
+    "standard_fee": 0,
+    "provider_type": "philanthropist",
+    "capacity": 6,
+    "active_workload": 2
+  },
+  {
+    "provider_id": "prov-017",
+    "name": "Dr. Muhammad Iqbal",
+    "role": "Crop Doctor",
+    "rating": 4.2,
+    "review_recency_days": 2,
+    "reliability_score": 1.0,
+    "cancellation_rate": 0.06,
+    "skills": [
+      "Organic Crop Advisory",
+      "Whitefly Management",
+      "Rice Blast Treatment",
+      "Soil Nutrition Assessment"
+    ],
+    "location": {
+      "latitude": 30.12657,
+      "longitude": 71.48459
+    },
+    "standard_fee": 2000,
+    "provider_type": "commercial",
+    "capacity": 7,
+    "active_workload": 3
+  },
+  {
+    "provider_id": "prov-018",
+    "name": "Dr. Haroon Bhatti",
+    "role": "Crop Doctor",
+    "rating": 4.3,
+    "review_recency_days": 8,
+    "reliability_score": 0.98,
+    "cancellation_rate": 0.05,
+    "skills": [
+      "Foliar Fungicide Application",
+      "Rice Blast Treatment",
+      "Organic Crop Advisory"
+    ],
+    "location": {
+      "latitude": 31.99779,
+      "longitude": 72.6323
+    },
+    "standard_fee": 500,
+    "provider_type": "commercial",
+    "capacity": 6,
+    "active_workload": 3
+  },
+  {
+    "provider_id": "prov-019",
+    "name": "Dr. Sajid Jatoi",
+    "role": "Crop Doctor",
+    "rating": 4.7,
+    "review_recency_days": 25,
+    "reliability_score": 0.85,
+    "cancellation_rate": 0.06,
+    "skills": [
+      "Soil Nutrition Assessment",
+      "Vegetable Pathology",
+      "Cotton Pest Control"
+    ],
+    "location": {
+      "latitude": 33.65054,
+      "longitude": 72.91761
+    },
+    "standard_fee": 1500,
+    "provider_type": "commercial",
+    "capacity": 3,
+    "active_workload": 3
+  },
+  {
+    "provider_id": "prov-020",
+    "name": "Dr. Kamran Mahmood",
+    "role": "NGO Volunteer Consultant",
+    "rating": 4.6,
+    "review_recency_days": 12,
+    "reliability_score": 0.91,
+    "cancellation_rate": 0.05,
+    "skills": [
+      "Foliar Fungicide Application",
+      "Wheat Disease Diagnostic",
+      "Organic Crop Advisory",
+      "Soil Nutrition Assessment"
+    ],
+    "location": {
+      "latitude": 30.20074,
+      "longitude": 71.57132
+    },
+    "standard_fee": 0,
+    "provider_type": "philanthropist",
+    "capacity": 4,
+    "active_workload": 0
+  },
+  {
+    "provider_id": "prov-021",
+    "name": "Dr. Ahmad Cheema",
+    "role": "Crop Doctor",
+    "rating": 4.3,
+    "review_recency_days": 29,
+    "reliability_score": 0.88,
+    "cancellation_rate": 0.05,
+    "skills": [
+      "Soil Nutrition Assessment",
+      "Cotton Pest Control",
+      "Organic Crop Advisory"
+    ],
+    "location": {
+      "latitude": 33.65732,
+      "longitude": 73.01132
+    },
+    "standard_fee": 1000,
+    "provider_type": "commercial",
+    "capacity": 6,
+    "active_workload": 3
+  },
+  {
+    "provider_id": "prov-022",
+    "name": "Dr. Shakeel Cheema",
+    "role": "Crop Doctor",
+    "rating": 4.5,
+    "review_recency_days": 5,
+    "reliability_score": 0.96,
+    "cancellation_rate": 0.05,
+    "skills": [
+      "Whitefly Management",
+      "Vegetable Pathology",
+      "Cereal Rust Specialization"
+    ],
+    "location": {
+      "latitude": 32.07147,
+      "longitude": 72.64064
+    },
+    "standard_fee": 500,
+    "provider_type": "commercial",
+    "capacity": 5,
+    "active_workload": 3
+  },
+  {
+    "provider_id": "prov-023",
+    "name": "Dr. Nabeel Mahmood",
+    "role": "Crop Doctor",
+    "rating": 4.1,
+    "review_recency_days": 26,
+    "reliability_score": 0.99,
+    "cancellation_rate": 0.03,
+    "skills": [
+      "Soil Nutrition Assessment",
+      "Organic Crop Advisory",
+      "Whitefly Management"
+    ],
+    "location": {
+      "latitude": 33.65942,
+      "longitude": 72.91213
+    },
+    "standard_fee": 500,
+    "provider_type": "commercial",
+    "capacity": 4,
+    "active_workload": 0
+  },
+  {
+    "provider_id": "prov-024",
+    "name": "Dr. Ali Raza",
+    "role": "NGO Volunteer Consultant",
+    "rating": 4.0,
+    "review_recency_days": 29,
+    "reliability_score": 0.99,
+    "cancellation_rate": 0.05,
+    "skills": [
+      "Cotton Pest Control",
+      "Vegetable Pathology"
+    ],
+    "location": {
+      "latitude": 33.69116,
+      "longitude": 72.96357
+    },
+    "standard_fee": 0,
+    "provider_type": "philanthropist",
+    "capacity": 8,
+    "active_workload": 1
+  },
+  {
+    "provider_id": "prov-025",
+    "name": "Dr. Ali Iqbal",
+    "role": "Crop Doctor",
+    "rating": 4.4,
+    "review_recency_days": 3,
+    "reliability_score": 0.97,
+    "cancellation_rate": 0.03,
+    "skills": [
+      "Vegetable Pathology",
+      "Organic Crop Advisory",
+      "Foliar Fungicide Application",
+      "Wheat Disease Diagnostic"
+    ],
+    "location": {
+      "latitude": 32.06005,
+      "longitude": 72.64494
+    },
+    "standard_fee": 1200,
+    "provider_type": "commercial",
+    "capacity": 4,
+    "active_workload": 2
+  },
+  {
+    "provider_id": "prov-026",
+    "name": "Dr. Ahmad Cheema",
+    "role": "Crop Doctor",
+    "rating": 4.5,
+    "review_recency_days": 17,
+    "reliability_score": 0.9,
+    "cancellation_rate": 0.05,
+    "skills": [
+      "Rice Blast Treatment",
+      "Cereal Rust Specialization",
+      "Wheat Disease Diagnostic",
+      "Soil Nutrition Assessment"
+    ],
+    "location": {
+      "latitude": 32.04059,
+      "longitude": 72.66316
+    },
+    "standard_fee": 800,
+    "provider_type": "commercial",
+    "capacity": 6,
+    "active_workload": 3
+  },
+  {
+    "provider_id": "prov-027",
+    "name": "Dr. Haroon Chaudhry",
+    "role": "Crop Doctor",
+    "rating": 4.5,
+    "review_recency_days": 30,
+    "reliability_score": 0.97,
+    "cancellation_rate": 0.04,
+    "skills": [
+      "Organic Crop Advisory",
+      "Wheat Disease Diagnostic",
+      "Vegetable Pathology"
+    ],
+    "location": {
+      "latitude": 30.22066,
+      "longitude": 71.47901
+    },
+    "standard_fee": 2000,
+    "provider_type": "commercial",
+    "capacity": 7,
+    "active_workload": 0
+  },
+  {
+    "provider_id": "prov-028",
+    "name": "Dr. Usman Malik",
+    "role": "NGO Volunteer Consultant",
+    "rating": 4.4,
+    "review_recency_days": 15,
+    "reliability_score": 0.86,
+    "cancellation_rate": 0.05,
+    "skills": [
+      "Cotton Pest Control",
+      "Organic Crop Advisory"
+    ],
+    "location": {
+      "latitude": 30.09124,
+      "longitude": 71.57978
+    },
+    "standard_fee": 0,
+    "provider_type": "philanthropist",
+    "capacity": 4,
+    "active_workload": 1
+  },
+  {
+    "provider_id": "prov-029",
+    "name": "Dr. Zafar Chaudhry",
+    "role": "Crop Doctor",
+    "rating": 4.1,
+    "review_recency_days": 12,
+    "reliability_score": 0.85,
+    "cancellation_rate": 0.06,
+    "skills": [
+      "Vegetable Pathology",
+      "Whitefly Management"
+    ],
+    "location": {
+      "latitude": 33.76374,
+      "longitude": 72.98538
+    },
+    "standard_fee": 1500,
+    "provider_type": "commercial",
+    "capacity": 6,
+    "active_workload": 1
+  },
+  {
+    "provider_id": "prov-030",
+    "name": "Dr. Shakeel Awan",
+    "role": "Crop Doctor",
+    "rating": 4.6,
+    "review_recency_days": 15,
+    "reliability_score": 0.95,
+    "cancellation_rate": 0.01,
+    "skills": [
+      "Whitefly Management",
+      "Foliar Fungicide Application",
+      "Wheat Disease Diagnostic"
+    ],
+    "location": {
+      "latitude": 32.04173,
+      "longitude": 72.66424
+    },
+    "standard_fee": 800,
+    "provider_type": "commercial",
+    "capacity": 8,
+    "active_workload": 1
+  },
+  {
+    "provider_id": "prov-031",
+    "name": "Dr. Bilal Gill",
+    "role": "Crop Doctor",
+    "rating": 4.5,
+    "review_recency_days": 10,
+    "reliability_score": 0.95,
+    "cancellation_rate": 0.03,
+    "skills": [
+      "Cotton Pest Control",
+      "Wheat Disease Diagnostic",
+      "Soil Nutrition Assessment"
+    ],
+    "location": {
+      "latitude": 32.01839,
+      "longitude": 72.65441
+    },
+    "standard_fee": 500,
+    "provider_type": "commercial",
+    "capacity": 5,
+    "active_workload": 1
+  },
+  {
+    "provider_id": "prov-032",
+    "name": "Dr. Ahmad Bhatti",
+    "role": "NGO Volunteer Consultant",
+    "rating": 4.9,
+    "review_recency_days": 21,
+    "reliability_score": 0.98,
+    "cancellation_rate": 0.07,
+    "skills": [
+      "Whitefly Management",
+      "Soil Nutrition Assessment",
+      "Cotton Pest Control"
+    ],
+    "location": {
+      "latitude": 32.05149,
+      "longitude": 72.62129
+    },
+    "standard_fee": 0,
+    "provider_type": "philanthropist",
+    "capacity": 4,
+    "active_workload": 0
+  },
+  {
+    "provider_id": "prov-033",
+    "name": "Dr. Rashid Qureshi",
+    "role": "Crop Doctor",
+    "rating": 4.9,
+    "review_recency_days": 8,
+    "reliability_score": 0.99,
+    "cancellation_rate": 0.07,
+    "skills": [
+      "Foliar Fungicide Application",
+      "Cereal Rust Specialization",
+      "Cotton Pest Control"
+    ],
+    "location": {
+      "latitude": 33.64815,
+      "longitude": 72.98441
+    },
+    "standard_fee": 2000,
+    "provider_type": "commercial",
+    "capacity": 6,
+    "active_workload": 2
+  },
+  {
+    "provider_id": "prov-034",
+    "name": "Dr. Nabeel Awan",
+    "role": "Crop Doctor",
+    "rating": 4.6,
+    "review_recency_days": 25,
+    "reliability_score": 0.92,
+    "cancellation_rate": 0.04,
+    "skills": [
+      "Cereal Rust Specialization",
+      "Rice Blast Treatment",
+      "Wheat Disease Diagnostic",
+      "Foliar Fungicide Application"
+    ],
+    "location": {
+      "latitude": 32.10559,
+      "longitude": 72.67914
+    },
+    "standard_fee": 1000,
+    "provider_type": "commercial",
+    "capacity": 3,
+    "active_workload": 3
+  },
+  {
+    "provider_id": "prov-035",
+    "name": "Dr. Haroon Qureshi",
+    "role": "Crop Doctor",
+    "rating": 4.6,
+    "review_recency_days": 30,
+    "reliability_score": 0.9,
+    "cancellation_rate": 0.06,
+    "skills": [
+      "Cotton Pest Control",
+      "Whitefly Management"
+    ],
+    "location": {
+      "latitude": 32.13052,
+      "longitude": 72.70232
+    },
+    "standard_fee": 500,
+    "provider_type": "commercial",
+    "capacity": 7,
+    "active_workload": 3
+  },
+  {
+    "provider_id": "prov-036",
+    "name": "Dr. Sajid Jatoi",
+    "role": "NGO Volunteer Consultant",
+    "rating": 4.9,
+    "review_recency_days": 7,
+    "reliability_score": 0.86,
+    "cancellation_rate": 0.01,
+    "skills": [
+      "Organic Crop Advisory",
+      "Soil Nutrition Assessment"
+    ],
+    "location": {
+      "latitude": 32.02419,
+      "longitude": 72.62096
+    },
+    "standard_fee": 0,
+    "provider_type": "philanthropist",
+    "capacity": 6,
+    "active_workload": 0
+  },
+  {
+    "provider_id": "prov-037",
+    "name": "Dr. Yasir Qureshi",
+    "role": "Crop Doctor",
+    "rating": 4.6,
+    "review_recency_days": 16,
+    "reliability_score": 0.97,
+    "cancellation_rate": 0.05,
+    "skills": [
+      "Organic Crop Advisory",
+      "Soil Nutrition Assessment",
+      "Whitefly Management",
+      "Vegetable Pathology"
+    ],
+    "location": {
+      "latitude": 30.12838,
+      "longitude": 71.52735
+    },
+    "standard_fee": 500,
+    "provider_type": "commercial",
+    "capacity": 8,
+    "active_workload": 1
+  },
+  {
+    "provider_id": "prov-038",
+    "name": "Dr. Farhan Qureshi",
+    "role": "Crop Doctor",
+    "rating": 4.9,
+    "review_recency_days": 25,
+    "reliability_score": 0.92,
+    "cancellation_rate": 0.06,
+    "skills": [
+      "Wheat Disease Diagnostic",
+      "Organic Crop Advisory"
+    ],
+    "location": {
+      "latitude": 33.60579,
+      "longitude": 73.04599
+    },
+    "standard_fee": 1500,
+    "provider_type": "commercial",
+    "capacity": 7,
+    "active_workload": 2
+  },
+  {
+    "provider_id": "prov-039",
+    "name": "Dr. Haroon Abbasi",
+    "role": "Crop Doctor",
+    "rating": 4.4,
+    "review_recency_days": 1,
+    "reliability_score": 0.91,
+    "cancellation_rate": 0.02,
+    "skills": [
+      "Soil Nutrition Assessment",
+      "Rice Blast Treatment"
+    ],
+    "location": {
+      "latitude": 33.70657,
+      "longitude": 73.05868
+    },
+    "standard_fee": 1200,
+    "provider_type": "commercial",
+    "capacity": 6,
+    "active_workload": 1
+  },
+  {
+    "provider_id": "prov-040",
+    "name": "Dr. Shakeel Khan",
+    "role": "NGO Volunteer Consultant",
+    "rating": 4.1,
+    "review_recency_days": 12,
+    "reliability_score": 0.88,
+    "cancellation_rate": 0.05,
+    "skills": [
+      "Organic Crop Advisory",
+      "Vegetable Pathology",
+      "Rice Blast Treatment"
+    ],
+    "location": {
+      "latitude": 33.66228,
+      "longitude": 72.93147
+    },
+    "standard_fee": 0,
+    "provider_type": "philanthropist",
+    "capacity": 3,
+    "active_workload": 2
+  },
+  {
+    "provider_id": "prov-041",
+    "name": "Dr. Farhan Mahmood",
+    "role": "Crop Doctor",
+    "rating": 4.1,
+    "review_recency_days": 10,
+    "reliability_score": 0.9,
+    "cancellation_rate": 0.03,
+    "skills": [
+      "Whitefly Management",
+      "Cotton Pest Control",
+      "Foliar Fungicide Application"
+    ],
+    "location": {
+      "latitude": 30.18105,
+      "longitude": 71.5208
+    },
+    "standard_fee": 1000,
+    "provider_type": "commercial",
+    "capacity": 7,
+    "active_workload": 3
+  },
+  {
+    "provider_id": "prov-042",
+    "name": "Dr. Bilal Jatoi",
+    "role": "Crop Doctor",
+    "rating": 4.3,
+    "review_recency_days": 13,
+    "reliability_score": 0.96,
+    "cancellation_rate": 0.07,
+    "skills": [
+      "Soil Nutrition Assessment",
+      "Vegetable Pathology"
+    ],
+    "location": {
+      "latitude": 30.2281,
+      "longitude": 71.5224
+    },
+    "standard_fee": 1000,
+    "provider_type": "commercial",
+    "capacity": 4,
+    "active_workload": 2
+  },
+  {
+    "provider_id": "prov-043",
+    "name": "Dr. Nabeel Khan",
+    "role": "Crop Doctor",
+    "rating": 4.3,
+    "review_recency_days": 11,
+    "reliability_score": 0.92,
+    "cancellation_rate": 0.07,
+    "skills": [
+      "Cereal Rust Specialization",
+      "Cotton Pest Control"
+    ],
+    "location": {
+      "latitude": 30.11532,
+      "longitude": 71.56435
+    },
+    "standard_fee": 1000,
+    "provider_type": "commercial",
+    "capacity": 8,
+    "active_workload": 2
+  },
+  {
+    "provider_id": "prov-044",
+    "name": "Dr. Shakeel Qureshi",
+    "role": "NGO Volunteer Consultant",
+    "rating": 4.9,
+    "review_recency_days": 10,
+    "reliability_score": 0.95,
+    "cancellation_rate": 0.0,
+    "skills": [
+      "Whitefly Management",
+      "Cereal Rust Specialization",
+      "Foliar Fungicide Application"
+    ],
+    "location": {
+      "latitude": 32.06727,
+      "longitude": 72.71959
+    },
+    "standard_fee": 0,
+    "provider_type": "philanthropist",
+    "capacity": 4,
+    "active_workload": 3
+  },
+  {
+    "provider_id": "prov-045",
+    "name": "Dr. Kamran Mahmood",
+    "role": "Crop Doctor",
+    "rating": 4.5,
+    "review_recency_days": 17,
+    "reliability_score": 0.97,
+    "cancellation_rate": 0.04,
+    "skills": [
+      "Whitefly Management",
+      "Foliar Fungicide Application",
+      "Soil Nutrition Assessment",
+      "Cereal Rust Specialization"
+    ],
+    "location": {
+      "latitude": 33.67908,
+      "longitude": 72.94989
+    },
+    "standard_fee": 1200,
+    "provider_type": "commercial",
+    "capacity": 3,
+    "active_workload": 2
+  },
+  {
+    "provider_id": "prov-046",
+    "name": "Dr. Farhan Bhatti",
+    "role": "Crop Doctor",
+    "rating": 4.5,
+    "review_recency_days": 15,
+    "reliability_score": 0.89,
+    "cancellation_rate": 0.01,
+    "skills": [
+      "Cereal Rust Specialization",
+      "Wheat Disease Diagnostic",
+      "Organic Crop Advisory"
+    ],
+    "location": {
+      "latitude": 30.18787,
+      "longitude": 71.52252
+    },
+    "standard_fee": 2000,
+    "provider_type": "commercial",
+    "capacity": 8,
+    "active_workload": 1
+  },
+  {
+    "provider_id": "prov-047",
+    "name": "Dr. Sajid Chaudhry",
+    "role": "Crop Doctor",
+    "rating": 4.3,
+    "review_recency_days": 22,
+    "reliability_score": 0.93,
+    "cancellation_rate": 0.07,
+    "skills": [
+      "Wheat Disease Diagnostic",
+      "Whitefly Management",
+      "Cereal Rust Specialization"
+    ],
+    "location": {
+      "latitude": 31.9942,
+      "longitude": 72.72658
+    },
+    "standard_fee": 2000,
+    "provider_type": "commercial",
+    "capacity": 8,
+    "active_workload": 2
+  },
+  {
+    "provider_id": "prov-048",
+    "name": "Dr. Rashid Iqbal",
+    "role": "NGO Volunteer Consultant",
+    "rating": 4.3,
+    "review_recency_days": 1,
+    "reliability_score": 0.85,
+    "cancellation_rate": 0.06,
+    "skills": [
+      "Cereal Rust Specialization",
+      "Cotton Pest Control"
+    ],
+    "location": {
+      "latitude": 33.66055,
+      "longitude": 72.9144
+    },
+    "standard_fee": 0,
+    "provider_type": "philanthropist",
+    "capacity": 5,
+    "active_workload": 1
+  },
+  {
+    "provider_id": "prov-049",
+    "name": "Dr. Bilal Raza",
+    "role": "Crop Doctor",
+    "rating": 5.0,
+    "review_recency_days": 16,
+    "reliability_score": 0.98,
+    "cancellation_rate": 0.07,
+    "skills": [
+      "Soil Nutrition Assessment",
+      "Vegetable Pathology"
+    ],
+    "location": {
+      "latitude": 30.22421,
+      "longitude": 71.51803
+    },
+    "standard_fee": 500,
+    "provider_type": "commercial",
+    "capacity": 4,
+    "active_workload": 0
+  },
+  {
+    "provider_id": "prov-050",
+    "name": "Dr. Kamran Iqbal",
+    "role": "Crop Doctor",
+    "rating": 4.5,
+    "review_recency_days": 3,
+    "reliability_score": 0.91,
+    "cancellation_rate": 0.05,
+    "skills": [
+      "Cereal Rust Specialization",
+      "Whitefly Management"
+    ],
+    "location": {
+      "latitude": 33.64407,
+      "longitude": 72.93782
+    },
+    "standard_fee": 1500,
+    "provider_type": "commercial",
+    "capacity": 4,
+    "active_workload": 2
+  }
+]
