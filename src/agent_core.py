@@ -258,14 +258,17 @@ class AgriShieldOrchestrator(AntigravityAgent):
         workplan["tasks"][2]["status"] = "IN_PROGRESS"
         best_match = None
         highest_score = -1.0
+        selected_distance = 0.0
         
         # Multi-Factor Scoring loop
         # Score = (0.3*Dist) + (0.2*Rating) + (0.15*Reliability) + (0.15*Skill) - (0.1*CancelRisk) - (0.1*Workload)
         matching_traces = []
         for p in eligible_providers:
-            # Lat/Lon Distance
-            lat1, lon1 = location.get("latitude"), location.get("longitude")
-            lat2, lon2 = p.get("location", {}).get("latitude", 0), p.get("location", {}).get("longitude", 0)
+            # Lat/Lon Distance with safe fallbacks
+            lat1 = location.get("latitude", 33.6844)
+            lon1 = location.get("longitude", 72.9892)
+            lat2 = p.get("location", {}).get("latitude", 0.0)
+            lon2 = p.get("location", {}).get("longitude", 0.0)
             distance = math.sqrt((lat1-lat2)**2 + (lon1-lon2)**2) * 111.0
             
             # Normalizing distance score (1.0 for close, 0.0 for >20km)
@@ -285,11 +288,12 @@ class AgriShieldOrchestrator(AntigravityAgent):
             if score > highest_score:
                 highest_score = score
                 best_match = p
+                selected_distance = distance
                 
         if best_match:
             cognitive_traces.append(self.log_step("ActionExecution", 
                 f"Ranked {len(eligible_providers)} providers. Selected optimal match: '{best_match.get('name')}' "
-                f"(Type: {best_match.get('provider_type')}, Distance: {distance:.2f}km, Weighted Match Score: {highest_score:.2f})."))
+                f"(Type: {best_match.get('provider_type')}, Distance: {selected_distance:.2f}km, Weighted Match Score: {highest_score:.2f})."))
         else:
             cognitive_traces.append(self.log_step("ActionExecution", 
                 "No local provider found. Activating Remote Agronomist Fallback Core..."))
@@ -308,7 +312,7 @@ class AgriShieldOrchestrator(AntigravityAgent):
         # Dynamic Pricing breakdown
         visit_fee = best_match.get("standard_fee", 0)
         complexity_premium = 200 if diag_res["severity"] == "High" else 0
-        travel_allowance = int(distance * 30) if best_match.get("provider_type") == "commercial" else 0
+        travel_allowance = int(selected_distance * 30) if best_match.get("provider_type") == "commercial" else 0
         subsidy = visit_fee if pricing_mode == "Safety Net Subsidy Applied" else 0
         total_fare = max(0, visit_fee + complexity_premium + travel_allowance - subsidy)
         
