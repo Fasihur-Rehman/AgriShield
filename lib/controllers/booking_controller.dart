@@ -68,7 +68,9 @@ class BookingController extends ChangeNotifier {
         ProviderModel(
           providerId: "prov-004",
           name: "Dr. Haroon Jatoi",
+          nameUrdu: "ڈاکٹر ہارون جتوئی",
           role: "NGO Volunteer Consultant",
+          roleUrdu: "این جی او رضاکار کنسلٹنٹ",
           rating: 4.6,
           reviewRecencyDays: 28,
           reliabilityScore: 0.97,
@@ -84,7 +86,9 @@ class BookingController extends ChangeNotifier {
         ProviderModel(
           providerId: "prov-012",
           name: "Dr. Ahmad Awan",
+          nameUrdu: "ڈاکٹر احمد اعوان",
           role: "NGO Volunteer Consultant",
+          roleUrdu: "این جی او رضاکار کنسلٹنٹ",
           rating: 5.0,
           reviewRecencyDays: 24,
           reliabilityScore: 0.94,
@@ -103,7 +107,9 @@ class BookingController extends ChangeNotifier {
         ProviderModel(
           providerId: "prov-001",
           name: "Dr. Zafar Cheema",
+          nameUrdu: "ڈاکٹر ظفر چیمہ",
           role: "Crop Doctor",
+          roleUrdu: "فصلوں کے ڈاکٹر",
           rating: 4.9,
           reviewRecencyDays: 1,
           reliabilityScore: 0.91,
@@ -119,7 +125,9 @@ class BookingController extends ChangeNotifier {
         ProviderModel(
           providerId: "prov-010",
           name: "Dr. Shakeel Abbasi",
+          nameUrdu: "ڈاکٹر شکیل عباسی",
           role: "Crop Doctor",
+          roleUrdu: "فصلوں کے ڈاکٹر",
           rating: 4.6,
           reviewRecencyDays: 13,
           reliabilityScore: 0.91,

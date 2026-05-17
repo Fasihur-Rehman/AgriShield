@@ -5,11 +5,17 @@ import 'controllers/diagnostics_controller.dart';
 import 'controllers/booking_controller.dart';
 import 'views/home_screen.dart';
 
+import 'core/api/api_client.dart';
+import 'data/repositories/diagnostics_repository.dart';
+
 void main() {
+  final apiClient = ApiClient(baseUrl: 'https://api.agrishield.com');
+  final diagnosticsRepo = MockDiagnosticsRepository(apiClient: apiClient);
+
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => DiagnosticsController()),
+        ChangeNotifierProvider(create: (_) => DiagnosticsController(repository: diagnosticsRepo)),
         ChangeNotifierProvider(create: (_) => BookingController()),
       ],
       child: const AgriShieldApp(),

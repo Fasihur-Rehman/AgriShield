@@ -162,7 +162,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         if (diagController.status == DiagnosticStatus.initial)
-                          _buildWebPlaceholder(Icons.search, "Diagnostics Console Active", "Upload leaf photo or Roman Urdu speech above to process pathogens.")
+                          _buildWebPlaceholder(
+                            Icons.search, 
+                            isUrdu ? "تشخیصی کنسول فعال ہے" : "Diagnostics Console Active", 
+                            isUrdu ? "بیماریوں کی شناخت کے لیے پتے کی تصویر یا آواز ریکارڈ کریں۔" : "Upload leaf photo or Roman Urdu speech above to process pathogens."
+                          )
                         else if (diagController.status == DiagnosticStatus.loading)
                           const ShimmerCardPlaceholder()
                         else
@@ -180,7 +184,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         if (bookController.status == BookingStatus.idle)
-                          _buildWebPlaceholder(Icons.support_agent, "Response matches active", "Matches and Dynamic checkouts will render here after diagnosis selection.")
+                          _buildWebPlaceholder(
+                            Icons.support_agent, 
+                            isUrdu ? "جوابی میچ فعال ہیں" : "Response matches active", 
+                            isUrdu ? "میچ اور چیک آؤٹ تشخیص کے بعد یہاں دکھائے جائیں گے۔" : "Matches and Dynamic checkouts will render here after diagnosis selection."
+                          )
                         else if (bookController.status == BookingStatus.matching)
                           const ShimmerCardPlaceholder()
                         else
@@ -318,9 +326,15 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(isUrdu ? 'فارم کی لوکیشن' : 'Farm Location Coordinates', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                Align(
+                  alignment: isUrdu ? Alignment.centerRight : Alignment.centerLeft,
+                  child: Text(isUrdu ? 'فارم کی لوکیشن' : 'Farm Location Coordinates', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                ),
                 const SizedBox(height: 2),
-                Text(isUrdu ? 'سیکٹر جی-13، اسلام آباد • $_farmerLatitude, $_farmerLongitude' : 'G-13, Islamabad • $_farmerLatitude, $_farmerLongitude', style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                Align(
+                  alignment: isUrdu ? Alignment.centerRight : Alignment.centerLeft,
+                  child: Text(isUrdu ? 'سیکٹر جی-13، اسلام آباد • $_farmerLatitude, $_farmerLongitude' : 'G-13, Islamabad • $_farmerLatitude, $_farmerLongitude', style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                ),
               ],
             ),
           ),
@@ -332,9 +346,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   // ==================== MEDIA CAPTURE SECTION (Real Camera Picker) ====================
   Widget _buildMediaUploadSection(DiagnosticsController diagController) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: isUrdu ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: [
-        Text(isUrdu ? "پودے کی بیماری کی شناخت" : "Identify Plant Disease", style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppTheme.textDark)),
+          Text(isUrdu ? "پودے کی بیماری کی شناخت" : "Identify Plant Disease", style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppTheme.textDark)),
         const SizedBox(height: 10),
         Row(
           children: [
@@ -364,9 +378,18 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                               ? Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    const Icon(Icons.check_circle, color: AppTheme.primaryGreen, size: 30),
+                                    const Icon(Icons.refresh, color: AppTheme.primaryGreen, size: 30),
                                     const SizedBox(height: 6),
-                                    Text(isUrdu ? "پتے کی تصویر لی گئی" : "Leaf Captured", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                                      child: Text(
+                                        diagController.leafImage!.path.split('/').last.split('\\').last,
+                                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
+                                        textAlign: TextAlign.center,
+                                        overflow: TextOverflow.ellipsis,
+                                        maxLines: 1,
+                                      ),
+                                    ),
                                   ],
                                 )
                               : Column(
@@ -458,7 +481,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 const Icon(Icons.translate, size: 14, color: AppTheme.primaryGreen),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: Text('Transcription: "${diagController.inputText}"', style: const TextStyle(fontSize: 10, color: AppTheme.primaryGreen, fontWeight: FontWeight.bold)),
+                  child: Text(isUrdu ? 'ٹرانسکرپشن: "${diagController.inputText}"' : 'Transcription: "${diagController.inputText}"', style: const TextStyle(fontSize: 10, color: AppTheme.primaryGreen, fontWeight: FontWeight.bold)),
                 ),
               ],
             ),
@@ -479,7 +502,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             children: [
               ListTile(
                 leading: const Icon(Icons.camera_alt, color: AppTheme.primaryGreen),
-                title: const Text('Capture with Camera'),
+                title: Text(isUrdu ? 'کیمرے سے تصویر لیں' : 'Capture with Camera'),
                 onTap: () {
                   Navigator.pop(context);
                   diagController.captureLeafImage(ImageSource.camera);
@@ -487,7 +510,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               ),
               ListTile(
                 leading: const Icon(Icons.photo_library, color: AppTheme.primaryGreen),
-                title: const Text('Select from Gallery'),
+                title: Text(isUrdu ? 'گیلری سے انتخاب کریں' : 'Select from Gallery'),
                 onTap: () {
                   Navigator.pop(context);
                   diagController.captureLeafImage(ImageSource.gallery);
@@ -504,7 +527,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   Widget _buildBudgetConstraintSection() {
     return _buildCard(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: isUrdu ? CrossAxisAlignment.end : CrossAxisAlignment.start,
         children: [
           Text(isUrdu ? 'مالی بجٹ کی حد (روپے)' : 'Financial Budget Limit (PKR)', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
           const SizedBox(height: 8),
@@ -574,7 +597,13 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             children: [
               Icon(Icons.error_outline, color: Colors.red.shade800, size: 24),
               const SizedBox(width: 12),
-              Expanded(child: Text(diagController.errorMessage, style: TextStyle(color: Colors.red.shade800, fontWeight: FontWeight.bold, fontSize: 12))),
+              Expanded(
+                child: Text(
+                  isUrdu ? diagController.errorMessageUrdu : diagController.errorMessage, 
+                  textDirection: isUrdu ? TextDirection.rtl : TextDirection.ltr,
+                  style: TextStyle(color: Colors.red.shade800, fontWeight: FontWeight.bold, fontSize: 12)
+                )
+              ),
             ],
           )
         )
@@ -620,25 +649,29 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     }
 
     final disease = diagController.matchedDisease!;
-    return _buildCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(disease.diseaseName, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppTheme.primaryGreen)),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(color: Colors.red.shade50, borderRadius: BorderRadius.circular(8), border: Border.all(color: Colors.red.shade200)),
-                child: Text('Urgency: ${disease.urgencyLevel}', style: TextStyle(color: Colors.red.shade800, fontSize: 10, fontWeight: FontWeight.bold)),
-              )
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text('Symptoms: ${disease.symptomsUrdu}', style: const TextStyle(fontFamily: 'NotoNastaliqUrdu', fontSize: 12, color: AppTheme.textDark)),
-          const SizedBox(height: 6),
-          Text('Causes: ${disease.causes}', style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+    return Directionality(
+      textDirection: isUrdu ? TextDirection.rtl : TextDirection.ltr,
+      child: _buildCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(isUrdu ? disease.diseaseNameUrdu : disease.diseaseName, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppTheme.primaryGreen)),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(color: Colors.red.shade50, borderRadius: BorderRadius.circular(8), border: Border.all(color: Colors.red.shade200)),
+                  child: Text(isUrdu ? 'شدت: ${disease.urgencyLevelUrdu}' : 'Urgency: ${disease.urgencyLevel}', style: TextStyle(color: Colors.red.shade800, fontSize: 10, fontWeight: FontWeight.bold)),
+                )
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(isUrdu ? 'علامات: ${disease.symptomsUrdu}' : 'Symptoms: ${disease.symptomsUrdu}', style: const TextStyle(fontFamily: 'NotoNastaliqUrdu', fontSize: 12, color: AppTheme.textDark)),
+            const SizedBox(height: 6),
+            Text(isUrdu ? 'وجوہات: ${disease.causesUrdu}' : 'Causes: ${disease.causes}', style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
           
           // Spread prevention contagion banner
           const SizedBox(height: 10),
@@ -651,7 +684,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    "Contagion Rate is ${disease.contagionRate}. Triggered geofenced Outbreak Alerts to 5 neighboring farms within 2.5km.",
+                    isUrdu 
+                        ? "پھیلنے کی شرح ${disease.contagionRateUrdu} ہے۔ 2.5 کلومیٹر کے اندر 5 قریبی فارموں کو جیو فینسڈ آؤٹ بریک الرٹس بھیجے گئے۔"
+                        : "Contagion Rate is ${disease.contagionRate}. Triggered geofenced Outbreak Alerts to 5 neighboring farms within 2.5km.",
                     style: TextStyle(fontSize: 10, color: Colors.orange.shade800, fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -660,9 +695,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           ),
           
           const SizedBox(height: 12),
-          const Text('Recommended Treatment Plan:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+          Text(isUrdu ? 'تجویز کردہ علاج کا منصوبہ:' : 'Recommended Treatment Plan:', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
           const SizedBox(height: 4),
-          ...disease.treatments.map((treatment) => Padding(
+          ...(isUrdu ? disease.treatmentsUrdu : disease.treatments).map((treatment) => Padding(
                 padding: const EdgeInsets.only(bottom: 2.0),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -695,6 +730,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           )
         ],
       ),
+      ),
     );
   }
 
@@ -710,14 +746,16 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       return const SizedBox.shrink();
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Directionality(
+      textDirection: isUrdu ? TextDirection.rtl : TextDirection.ltr,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: const [
-            Text("Ranked Service Provider Matches", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-            Text("AI Optimized 🤖", style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppTheme.primaryGreen)),
+          children: [
+            Text(isUrdu ? "سروس فراہم کرنے والوں کی فہرست" : "Ranked Service Provider Matches", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+            Text(isUrdu ? "اے آئی سے بہتر 🤖" : "AI Optimized 🤖", style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppTheme.primaryGreen)),
           ],
         ),
         const SizedBox(height: 10),
@@ -749,13 +787,13 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       children: [
                         Row(
                           children: [
-                            Text(provider.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.textDark)),
+                            Text(isUrdu ? provider.nameUrdu : provider.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.textDark)),
                             const SizedBox(width: 6),
                             if (isTopMatch)
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                 decoration: BoxDecoration(color: AppTheme.primaryGreen.withOpacity(0.1), borderRadius: BorderRadius.circular(6)),
-                                child: const Text("TOP MATCH", style: TextStyle(color: AppTheme.primaryGreen, fontSize: 8, fontWeight: FontWeight.bold)),
+                                child: Text(isUrdu ? "بہترین انتخاب" : "TOP MATCH", style: const TextStyle(color: AppTheme.primaryGreen, fontSize: 8, fontWeight: FontWeight.bold)),
                               ),
                           ],
                         ),
@@ -771,7 +809,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(provider.role, style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                        Text(isUrdu ? provider.roleUrdu : provider.role, style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
@@ -797,14 +835,14 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           children: [
                             const Icon(Icons.speed, size: 12, color: AppTheme.textMuted),
                             const SizedBox(width: 4),
-                            Text('Reliability: ${(provider.reliabilityScore * 100).toInt()}%', style: const TextStyle(fontSize: 10, color: AppTheme.textMuted)),
+                            Text(isUrdu ? 'اعتبار: ${(provider.reliabilityScore * 100).toInt()}%' : 'Reliability: ${(provider.reliabilityScore * 100).toInt()}%', style: const TextStyle(fontSize: 10, color: AppTheme.textMuted)),
                           ],
                         ),
                         Row(
                           children: [
                             const Icon(Icons.work_outline, size: 12, color: AppTheme.textMuted),
                             const SizedBox(width: 4),
-                            Text('Load: ${provider.activeWorkload} active', style: const TextStyle(fontSize: 10, color: AppTheme.textMuted)),
+                            Text(isUrdu ? 'کام کا بوجھ: ${provider.activeWorkload} فعال' : 'Load: ${provider.activeWorkload} active', style: const TextStyle(fontSize: 10, color: AppTheme.textMuted)),
                           ],
                         ),
                       ],
@@ -814,14 +852,16 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          provider.standardFee == 0 ? 'Consultation: Free' : 'Standard Fee: PKR ${provider.standardFee}',
+                          provider.standardFee == 0 
+                              ? (isUrdu ? 'مشاورت: مفت' : 'Consultation: Free') 
+                              : (isUrdu ? 'معیاری فیس: ${provider.standardFee} روپے' : 'Standard Fee: PKR ${provider.standardFee}'),
                           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppTheme.primaryGreen),
                         ),
                         Row(
-                          children: const [
-                            Icon(Icons.directions_car_outlined, size: 12, color: AppTheme.primaryGreen),
-                            SizedBox(width: 2),
-                            Text('3.5 km away', style: TextStyle(fontSize: 10, color: AppTheme.primaryGreen, fontWeight: FontWeight.bold)),
+                          children: [
+                            const Icon(Icons.directions_car_outlined, size: 12, color: AppTheme.primaryGreen),
+                            const SizedBox(width: 2),
+                            Text(isUrdu ? '3.5 کلومیٹر دور' : '3.5 km away', style: const TextStyle(fontSize: 10, color: AppTheme.primaryGreen, fontWeight: FontWeight.bold)),
                           ],
                         )
                       ],
@@ -837,6 +877,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           _buildPricingInvoice(bookController),
         ],
       ],
+      ),
     );
   }
 
@@ -847,20 +888,20 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: const [
-              Text("🧾 Dynamic Service Receipt", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-              Text("Subsidized checkouts", style: TextStyle(fontSize: 10, color: AppTheme.textMuted)),
+            children: [
+              Text(isUrdu ? "🧾 متحرک سروس رسید" : "🧾 Dynamic Service Receipt", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+              Text(isUrdu ? "رعایتی چیک آؤٹ" : "Subsidized checkouts", style: const TextStyle(fontSize: 10, color: AppTheme.textMuted)),
             ],
           ),
           const Divider(color: AppTheme.secondaryMint, height: 12),
-          _buildReceiptRow("Standard Consultation Fee", "PKR ${bookController.visitFee}"),
-          _buildReceiptRow("Geofenced Travel Costs (3.5 km)", "PKR ${bookController.distanceCost.toInt()}"),
-          _buildReceiptRow("Urgency Surge Surcharge", "PKR ${bookController.surgeFee}"),
-          _buildReceiptRow("Severity Pathogen Premium", "PKR ${bookController.severityPremium}"),
+          _buildReceiptRow(isUrdu ? "معیاری مشاورتی فیس" : "Standard Consultation Fee", "PKR ${bookController.visitFee}"),
+          _buildReceiptRow(isUrdu ? "جیو فینسڈ سفر کے اخراجات (3.5 کلومیٹر)" : "Geofenced Travel Costs (3.5 km)", "PKR ${bookController.distanceCost.toInt()}"),
+          _buildReceiptRow(isUrdu ? "ہنگامی سرج سرچارج" : "Urgency Surge Surcharge", "PKR ${bookController.surgeFee}"),
+          _buildReceiptRow(isUrdu ? "شدت روگجن پریمیم" : "Severity Pathogen Premium", "PKR ${bookController.severityPremium}"),
           if (bookController.safetyNetSubsidy > 0)
-            _buildReceiptRow("🛡️ Safety Net NGO Subsidy", "- PKR ${bookController.safetyNetSubsidy}", isGreen: true),
+            _buildReceiptRow(isUrdu ? "🛡️ سیفٹی نیٹ این جی او سبسڈی" : "🛡️ Safety Net NGO Subsidy", "- PKR ${bookController.safetyNetSubsidy}", isGreen: true),
           const Divider(color: AppTheme.secondaryMint, height: 12),
-          _buildReceiptRow("Grand Total Fare", "PKR ${bookController.totalPrice}", isBold: true),
+          _buildReceiptRow(isUrdu ? "کل کرایہ" : "Grand Total Fare", "PKR ${bookController.totalPrice}", isBold: true),
           const SizedBox(height: 12),
           ElevatedButton(
             onPressed: () => bookController.confirmBooking(),
@@ -871,7 +912,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               elevation: 1,
             ),
-            child: const Text('🚀 Confirm & Dispatch Crop Doctor', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+            child: Text(isUrdu ? '🚀 تصدیق کریں اور کراپ ڈاکٹر بھیجیں' : '🚀 Confirm & Dispatch Crop Doctor', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
           )
         ],
       ),
@@ -908,10 +949,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               const SizedBox(width: 6),
               Text(
                 bookController.status == BookingStatus.completed
-                    ? "Status: Crop Treated Successfully"
+                    ? (isUrdu ? "حالت: فصل کا علاج کامیابی سے ہوگیا" : "Status: Crop Treated Successfully")
                     : bookController.status == BookingStatus.enRoute
-                        ? "Status: Doctor En-Route"
-                        : "Status: Diagnostic Trace Active",
+                        ? (isUrdu ? "حالت: ڈاکٹر راستے میں ہے" : "Status: Doctor En-Route")
+                        : (isUrdu ? "حالت: تشخیصی ٹریس فعال ہے" : "Status: Diagnostic Trace Active"),
                 style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
               ),
             ],
@@ -919,7 +960,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           ElevatedButton.icon(
             onPressed: () => _showAgentsMindDrawer(context, diagController.activeTrace!, bookController),
             icon: const Icon(Icons.psychology_outlined, size: 14, color: Colors.white),
-            label: const Text('Agent\'s Mind', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11)),
+            label: Text(isUrdu ? "ایجنٹ کا دماغ" : "Agent's Mind", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11)),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.primaryGreen,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -958,16 +999,16 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Row(
-                      children: const [
-                        Icon(Icons.psychology, color: AppTheme.primaryGreen, size: 28),
-                        SizedBox(width: 10),
-                        Text('Google Antigravity Cognitive Mind', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppTheme.textDark)),
+                      children: [
+                        const Icon(Icons.psychology, color: AppTheme.primaryGreen, size: 28),
+                        const SizedBox(width: 10),
+                        Text(isUrdu ? 'گوگل اینٹی گریویٹی کاگنیٹو مائنڈ' : 'Google Antigravity Cognitive Mind', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppTheme.textDark)),
                       ],
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(color: AppTheme.primaryGreen.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
-                      child: const Text("LIVE TELEMETRY", style: TextStyle(color: AppTheme.primaryGreen, fontSize: 9, fontWeight: FontWeight.bold)),
+                      child: Text(isUrdu ? "لائیو ٹیلی میٹری" : "LIVE TELEMETRY", style: const TextStyle(color: AppTheme.primaryGreen, fontSize: 9, fontWeight: FontWeight.bold)),
                     )
                   ],
                 ),
@@ -978,7 +1019,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   physics: const BouncingScrollPhysics(),
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   children: [
-                    const Text('Active Task Workplan:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.textDark)),
+                    Text(isUrdu ? 'ورک پلان کے فعال کام:' : 'Active Task Workplan:', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.textDark)),
                     const SizedBox(height: 12),
                     Container(
                       padding: const EdgeInsets.all(14),
@@ -1032,7 +1073,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       ),
                     ),
                     const Divider(color: AppTheme.secondaryMint, height: 30),
-                    const Text('Step-by-Step Reasoning Timeline:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.textDark)),
+                    Text(isUrdu ? 'مرحلہ وار استدلال کی ٹائم لائن:' : 'Step-by-Step Reasoning Timeline:', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.textDark)),
                     const SizedBox(height: 16),
                     // Vertical Timeline Nodes
                     ...trace.reasoningSteps.asMap().entries.map((entry) {
@@ -1060,7 +1101,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'AUTOMATED WALLET REFUND TRIGGERED',
+                                    isUrdu ? 'خودکار والیٹ کی واپسی شروع ہو گئی' : 'AUTOMATED WALLET REFUND TRIGGERED',
                                     style: TextStyle(color: Colors.red.shade800, fontSize: 11, fontWeight: FontWeight.bold),
                                   ),
                                   const SizedBox(height: 4),
@@ -1161,21 +1202,21 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   }
 
   Widget _buildEnRouteTracker(BookingController bookController) {
-    String statusTitle = "En-Route Tracking Dashboard";
+    String statusTitle = isUrdu ? "راستے میں ٹریکنگ ڈیش بورڈ" : "En-Route Tracking Dashboard";
     Color headerColor = AppTheme.primaryGreen;
     IconData headerIcon = Icons.directions_car;
-    String statusDesc = "Doctor is traveling to your coordinates...";
+    String statusDesc = isUrdu ? "ڈاکٹر آپ کے کوآرڈینیٹس پر جا رہا ہے..." : "Doctor is traveling to your coordinates...";
 
     if (bookController.status == BookingStatus.completed) {
-      statusTitle = "Consultation Completed! ✅";
+      statusTitle = isUrdu ? "مشاورت مکمل ہو گئی! ✅" : "Consultation Completed! ✅";
       headerColor = Colors.green.shade700;
       headerIcon = Icons.verified;
-      statusDesc = "Doctor arrived, crop has been successfully treated.";
+      statusDesc = isUrdu ? "ڈاکٹر پہنچ گیا، فصل کا کامیابی سے علاج کیا گیا۔" : "Doctor arrived, crop has been successfully treated.";
     } else if (bookController.status == BookingStatus.dispute) {
-      statusTitle = "Dispute Active 🚨";
+      statusTitle = isUrdu ? "تنازعہ فعال ہے 🚨" : "Dispute Active 🚨";
       headerColor = Colors.red.shade800;
       headerIcon = Icons.gavel;
-      statusDesc = "Consultation canceled. Wallet refund successfully dispatched.";
+      statusDesc = isUrdu ? "مشاورت منسوخ کر دی گئی۔ بٹوے کی واپسی کامیابی کے ساتھ بھیج دی گئی۔" : "Consultation canceled. Wallet refund successfully dispatched.";
     }
 
     return _buildCard(
@@ -1225,16 +1266,16 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             const SizedBox(height: 14),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: const [
-                Text('Distance remaining:', style: TextStyle(fontSize: 10, color: AppTheme.textMuted)),
-                Text('1.4 km (ETA 4 min)', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppTheme.primaryGreen)),
+              children: [
+                Text(isUrdu ? 'باقی فاصلہ:' : 'Distance remaining:', style: const TextStyle(fontSize: 10, color: AppTheme.textMuted)),
+                Text(isUrdu ? '1.4 کلومیٹر (متوقع وقت 4 منٹ)' : '1.4 km (ETA 4 min)', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppTheme.primaryGreen)),
               ],
             ),
             const SizedBox(height: 16),
             ElevatedButton.icon(
               onPressed: () => bookController.triggerNoShowDispute(),
               icon: const Icon(Icons.cancel_outlined, size: 14),
-              label: const Text('Cancel & Request Dispute Refund', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+              label: Text(isUrdu ? 'منسوخ کریں اور رقم کی واپسی کی درخواست کریں' : 'Cancel & Request Dispute Refund', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.red.shade50,
                 foregroundColor: Colors.red.shade800,
@@ -1251,7 +1292,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(color: Colors.green.shade50, borderRadius: BorderRadius.circular(10)),
               child: Text(
-                "Treatment summary: Puccinia Fungicide Spray completed. Yield protected: 96% confidence.",
+                isUrdu ? "علاج کا خلاصہ: Puccinia فنگسائڈ سپرے مکمل ہوا۔ پیداوار محفوظ: 96% اعتماد۔" : "Treatment summary: Puccinia Fungicide Spray completed. Yield protected: 96% confidence.",
                 style: TextStyle(color: Colors.green.shade800, fontSize: 11, fontWeight: FontWeight.w600),
               ),
             ),
@@ -1259,7 +1300,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             ElevatedButton(
               onPressed: () => bookController.reset(),
               style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primaryGreen, foregroundColor: Colors.white),
-              child: const Text("Return to Standby"),
+              child: Text(isUrdu ? "اسٹینڈ بائی پر واپس جائیں" : "Return to Standby"),
             )
           ] else if (bookController.status == BookingStatus.dispute) ...[
             Container(
@@ -1274,7 +1315,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             ElevatedButton(
               onPressed: () => bookController.reset(),
               style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primaryGreen, foregroundColor: Colors.white),
-              child: const Text("Return to Standby"),
+              child: Text(isUrdu ? "اسٹینڈ بائی پر واپس جائیں" : "Return to Standby"),
             )
           ]
         ],
