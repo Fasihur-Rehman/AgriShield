@@ -17,14 +17,16 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
+class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   final TextEditingController _budgetController = TextEditingController(text: "1500");
   final double _farmerLatitude = 33.6844;
   final double _farmerLongitude = 72.9892;
   String _currentLanguage = 'Urdu';
   
   late AnimationController _micPulseController;
+  late AnimationController _cameraPulseController;
   bool _isRecordingVoice = false;
+  bool _isOffline = false;
 
   @override
   void initState() {
@@ -33,11 +35,30 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       vsync: this,
       duration: const Duration(milliseconds: 1000),
     )..repeat(reverse: true);
+    
+    _cameraPulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    )..repeat(reverse: true);
+
+    _checkConnectivity();
+  }
+
+  Future<void> _checkConnectivity() async {
+    try {
+      final result = await InternetAddress.lookup('google.com');
+      if (result.isNotEmpty && result[0].rawAddress.isNotEmpty) {
+        if (mounted) setState(() => _isOffline = false);
+      }
+    } on SocketException catch (_) {
+      if (mounted) setState(() => _isOffline = true);
+    }
   }
 
   @override
   void dispose() {
     _micPulseController.dispose();
+    _cameraPulseController.dispose();
     _budgetController.dispose();
     super.dispose();
   }
@@ -69,6 +90,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _buildPremiumHeader(isWeb: false),
+          if (_isOffline) _buildOfflineBanner(),
           Padding(
             padding: const EdgeInsets.all(16.0),
             child: Column(
@@ -106,6 +128,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _buildPremiumHeader(isWeb: true),
+        if (_isOffline) _buildOfflineBanner(),
         Expanded(
           child: Padding(
             padding: const EdgeInsets.all(20.0),
@@ -263,6 +286,22 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
 
+  Widget _buildOfflineBanner() {
+    return Container(
+      width: double.infinity,
+      color: Colors.red.shade600,
+      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 20),
+      child: const Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.wifi_off, color: Colors.white, size: 14),
+          SizedBox(width: 8),
+          Text("You are offline. Running in local fallback mode.", style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+        ],
+      ),
+    );
+  }
+
   // ==================== FARM GPS SECTION ====================
   Widget _buildFarmerContextSection() {
     return _buildCard(
@@ -303,26 +342,43 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               child: InkWell(
                 onTap: () => _showImageSourcePicker(context, diagController),
                 child: _buildCard(
-                  child: Container(
-                    height: 90,
-                    alignment: Alignment.center,
-                    child: diagController.leafImage != null
-                        ? Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: const [
-                              Icon(Icons.check_circle, color: AppTheme.primaryGreen, size: 30),
-                              SizedBox(height: 6),
-                              Text("Leaf Captured", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
-                            ],
-                          )
-                        : Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: const [
-                              Icon(Icons.camera_alt_outlined, color: AppTheme.primaryGreen, size: 30),
-                              SizedBox(height: 6),
-                              Text("Snap Crop Leaf", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
+                  child: AnimatedBuilder(
+                    animation: _cameraPulseController,
+                    builder: (context, child) {
+                      final double scale = diagController.leafImage == null ? 1.0 + (_cameraPulseController.value * 0.05) : 1.0;
+                      return Transform.scale(
+                        scale: scale,
+                        child: Container(
+                          height: 90,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            boxShadow: [
+                              if (diagController.leafImage == null)
+                                BoxShadow(color: AppTheme.primaryGreen.withOpacity(_cameraPulseController.value * 0.4), blurRadius: 15, spreadRadius: 2),
                             ],
                           ),
+                          child: diagController.leafImage != null
+                              ? Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: const [
+                                    Icon(Icons.check_circle, color: AppTheme.primaryGreen, size: 30),
+                                    SizedBox(height: 6),
+                                    Text("Leaf Captured", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
+                                  ],
+                                )
+                              : Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.camera_alt, color: AppTheme.primaryGreen, size: 30),
+                                    const SizedBox(height: 6),
+                                    const Text("Snap Crop Leaf", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
+                                  ],
+                                ),
+                        ),
+                      );
+                    },
                   ),
                 ),
               ),
@@ -505,6 +561,22 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   // ==================== DIAGNOSTIC RESULTS SECTION ====================
   Widget _buildDiagnosticResults(DiagnosticsController diagController, BookingController bookController) {
+    if (diagController.status == DiagnosticStatus.error) {
+      return _buildCard(
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(color: Colors.red.shade50, borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.red.shade200)),
+          child: Row(
+            children: [
+              Icon(Icons.error_outline, color: Colors.red.shade800, size: 24),
+              const SizedBox(width: 12),
+              Expanded(child: Text(diagController.errorMessage, style: TextStyle(color: Colors.red.shade800, fontWeight: FontWeight.bold, fontSize: 12))),
+            ],
+          )
+        )
+      );
+    }
+
     if (diagController.status == DiagnosticStatus.clarificationNeeded) {
       return _buildCard(
         child: Column(
@@ -615,7 +687,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ),
             child: bookController.status == BookingStatus.matching
                 ? const SizedBox(height: 14, width: 14, child: CircularProgressIndicator(color: AppTheme.primaryGreen, strokeWidth: 2))
-                : const Text('🤝 Search Ranked Response Providers', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
+                : const Text('🤝 Search for nearby doctors', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
           )
         ],
       ),
