@@ -603,20 +603,33 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text("Ranked Service Provider Matches", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-        const SizedBox(height: 8),
-        ...bookController.providers.map((provider) {
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: const [
+            Text("Ranked Service Provider Matches", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+            Text("AI Optimized 🤖", style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppTheme.primaryGreen)),
+          ],
+        ),
+        const SizedBox(height: 10),
+        ...bookController.providers.asMap().entries.map((entry) {
+          final index = entry.key;
+          final provider = entry.value;
           final isSelected = bookController.selectedProvider?.providerId == provider.providerId;
+          final isTopMatch = index == 0;
+
           return Padding(
-            padding: const EdgeInsets.only(bottom: 8.0),
+            padding: const EdgeInsets.only(bottom: 10.0),
             child: InkWell(
               onTap: () => bookController.selectProvider(provider, diagController.matchedDisease?.urgencyLevel ?? "Medium"),
               child: Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: isSelected ? AppTheme.secondaryMint.withOpacity(0.3) : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
+                  color: isSelected ? AppTheme.secondaryMint.withOpacity(0.35) : Colors.white,
+                  borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: isSelected ? AppTheme.primaryGreen : AppTheme.secondaryMint, width: 1.5),
+                  boxShadow: [
+                    BoxShadow(color: Colors.black.withOpacity(0.01), blurRadius: 4, offset: const Offset(0, 2)),
+                  ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -624,7 +637,18 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(provider.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                        Row(
+                          children: [
+                            Text(provider.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.textDark)),
+                            const SizedBox(width: 6),
+                            if (isTopMatch)
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(color: AppTheme.primaryGreen.withOpacity(0.1), borderRadius: BorderRadius.circular(6)),
+                                child: const Text("TOP MATCH", style: TextStyle(color: AppTheme.primaryGreen, fontSize: 8, fontWeight: FontWeight.bold)),
+                              ),
+                          ],
+                        ),
                         Row(
                           children: [
                             const Icon(Icons.star, color: Colors.orange, size: 14),
@@ -633,10 +657,65 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         )
                       ],
                     ),
-                    const SizedBox(height: 2),
-                    Text(provider.role, style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
                     const SizedBox(height: 4),
-                    Text(provider.standardFee == 0 ? 'Standard Fee: Free' : 'Standard Fee: PKR ${provider.standardFee}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: AppTheme.primaryGreen)),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(provider.role, style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: provider.providerType == "philanthropist" ? Colors.green.shade50 : Colors.blue.shade50,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            provider.providerType.toUpperCase(),
+                            style: TextStyle(
+                              color: provider.providerType == "philanthropist" ? Colors.green.shade700 : Colors.blue.shade700,
+                              fontSize: 8,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.speed, size: 12, color: AppTheme.textMuted),
+                            const SizedBox(width: 4),
+                            Text('Reliability: ${(provider.reliabilityScore * 100).toInt()}%', style: const TextStyle(fontSize: 10, color: AppTheme.textMuted)),
+                          ],
+                        ),
+                        Row(
+                          children: [
+                            const Icon(Icons.work_outline, size: 12, color: AppTheme.textMuted),
+                            const SizedBox(width: 4),
+                            Text('Load: ${provider.activeWorkload} active', style: const TextStyle(fontSize: 10, color: AppTheme.textMuted)),
+                          ],
+                        ),
+                      ],
+                    ),
+                    const Divider(color: AppTheme.secondaryMint, height: 16),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          provider.standardFee == 0 ? 'Consultation: Free' : 'Standard Fee: PKR ${provider.standardFee}',
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppTheme.primaryGreen),
+                        ),
+                        Row(
+                          children: const [
+                            Icon(Icons.directions_car_outlined, size: 12, color: AppTheme.primaryGreen),
+                            SizedBox(width: 2),
+                            Text('3.5 km away', style: TextStyle(fontSize: 10, color: AppTheme.primaryGreen, fontWeight: FontWeight.bold)),
+                          ],
+                        )
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -656,14 +735,20 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text("🧾 Dynamic Service Receipt", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: const [
+              Text("🧾 Dynamic Service Receipt", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+              Text("Subsidized checkouts", style: TextStyle(fontSize: 10, color: AppTheme.textMuted)),
+            ],
+          ),
           const Divider(color: AppTheme.secondaryMint, height: 12),
           _buildReceiptRow("Standard Consultation Fee", "PKR ${bookController.visitFee}"),
           _buildReceiptRow("Geofenced Travel Costs (3.5 km)", "PKR ${bookController.distanceCost.toInt()}"),
           _buildReceiptRow("Urgency Surge Surcharge", "PKR ${bookController.surgeFee}"),
           _buildReceiptRow("Severity Pathogen Premium", "PKR ${bookController.severityPremium}"),
           if (bookController.safetyNetSubsidy > 0)
-            _buildReceiptRow("Safety Net NGO Subsidy", "- PKR ${bookController.safetyNetSubsidy}", isGreen: true),
+            _buildReceiptRow("🛡️ Safety Net NGO Subsidy", "- PKR ${bookController.safetyNetSubsidy}", isGreen: true),
           const Divider(color: AppTheme.secondaryMint, height: 12),
           _buildReceiptRow("Grand Total Fare", "PKR ${bookController.totalPrice}", isBold: true),
           const SizedBox(height: 12),
@@ -672,8 +757,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.primaryGreen,
               foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 10),
+              padding: const EdgeInsets.symmetric(vertical: 12),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              elevation: 1,
             ),
             child: const Text('🚀 Confirm & Dispatch Crop Doctor', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
           )
