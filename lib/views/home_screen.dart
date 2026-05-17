@@ -8,6 +8,7 @@ import '../controllers/booking_controller.dart';
 import '../models/disease_model.dart';
 import '../models/provider_model.dart';
 import '../models/agent_trace_model.dart';
+import 'widgets/shimmer_loader.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -81,9 +82,15 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 const SizedBox(height: 20),
                 _buildActionButtons(diagController, bookController),
                 const SizedBox(height: 16),
-                _buildDiagnosticResults(diagController, bookController),
+                if (diagController.status == DiagnosticStatus.loading)
+                  const ShimmerCardPlaceholder()
+                else
+                  _buildDiagnosticResults(diagController, bookController),
                 const SizedBox(height: 16),
-                _buildMatchedProviders(diagController, bookController),
+                if (bookController.status == BookingStatus.matching)
+                  const ShimmerCardPlaceholder()
+                else
+                  _buildMatchedProviders(diagController, bookController),
                 const SizedBox(height: 20),
               ],
             ),
@@ -132,6 +139,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       children: [
                         if (diagController.status == DiagnosticStatus.initial)
                           _buildWebPlaceholder(Icons.search, "Diagnostics Console Active", "Upload leaf photo or Roman Urdu speech above to process pathogens.")
+                        else if (diagController.status == DiagnosticStatus.loading)
+                          const ShimmerCardPlaceholder()
                         else
                           _buildDiagnosticResults(diagController, bookController),
                       ],
@@ -148,6 +157,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       children: [
                         if (bookController.status == BookingStatus.idle)
                           _buildWebPlaceholder(Icons.support_agent, "Response matches active", "Matches and Dynamic checkouts will render here after diagnosis selection.")
+                        else if (bookController.status == BookingStatus.matching)
+                          const ShimmerCardPlaceholder()
                         else
                           _buildMatchedProviders(diagController, bookController),
                       ],
