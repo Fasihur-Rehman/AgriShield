@@ -196,6 +196,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   // ==================== PREMIUM DUAL HEADER ====================
   Widget _buildPremiumHeader({required bool isWeb}) {
+    final bool isUrdu = _currentLanguage == 'Urdu';
+
     return Container(
       padding: EdgeInsets.only(top: isWeb ? 20 : 50, bottom: 20, left: 20, right: 20),
       decoration: const BoxDecoration(
@@ -208,23 +210,29 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: const [
-                  Text('السلام علیکم!', style: TextStyle(fontFamily: 'NotoNastaliqUrdu', fontSize: 13, color: Colors.white)),
-                  SizedBox(width: 8),
-                  Text('Welcome to AgriShield', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Text(
-                isWeb ? 'AgriShield Multimodal AI Web Orchestrator' : 'Autonomous Crop Response System',
-                style: const TextStyle(color: Colors.white70, fontSize: 11),
-              ),
-            ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(isUrdu ? 'السلام علیکم!' : 'Hello!', style: TextStyle(fontFamily: isUrdu ? 'NotoNastaliqUrdu' : 'Outfit', fontSize: 13, color: Colors.white)),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(isUrdu ? 'ایگری شیلڈ میں خوش آمدید' : 'Welcome to AgriShield', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white), overflow: TextOverflow.ellipsis)),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  isUrdu 
+                    ? (isWeb ? 'ایگری شیلڈ ملٹی موڈل اے آئی ویب آرکیسٹریٹر' : 'خودمختار فصل رسپانس سسٹم')
+                    : (isWeb ? 'AgriShield Multimodal AI Web Orchestrator' : 'Autonomous Crop Response System'),
+                  style: const TextStyle(color: Colors.white70, fontSize: 11),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
           ),
+          const SizedBox(width: 10),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
             decoration: BoxDecoration(color: Colors.white.withOpacity(0.15), borderRadius: BorderRadius.circular(20)),
@@ -329,33 +337,51 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 },
                 onLongPressEnd: (_) {
                   setState(() => _isRecordingVoice = false);
-                  _micPulseController.stop();
+                  _micPulseController.reset();
                   diagController.setVoice(File("dummy_voice_request.wav"));
                   diagController.setInputText("gandum ke patay pe peela powder agaya hai");
                 },
                 child: _buildCard(
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    height: 90,
-                    color: _isRecordingVoice ? AppTheme.secondaryMint.withOpacity(0.4) : Colors.white,
-                    alignment: Alignment.center,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        AnimatedBuilder(
-                          animation: _micPulseController,
-                          builder: (context, child) {
-                            return Icon(
-                              _isRecordingVoice ? Icons.mic : Icons.mic_none_outlined,
-                              color: _isRecordingVoice ? Colors.red : AppTheme.textMuted,
-                              size: _isRecordingVoice ? 30 + (5 * _micPulseController.value) : 30,
-                            );
-                          },
+                  child: AnimatedBuilder(
+                    animation: _micPulseController,
+                    builder: (context, child) {
+                      final double scale = _isRecordingVoice ? 1.0 + (_micPulseController.value * 0.05) : 1.0;
+                      final double shadowOpacity = _isRecordingVoice ? _micPulseController.value * 0.6 : 0.0;
+                      return Transform.scale(
+                        scale: scale,
+                        child: Container(
+                          height: 90,
+                          decoration: BoxDecoration(
+                            color: _isRecordingVoice ? Colors.red.shade50 : Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            boxShadow: [
+                              if (_isRecordingVoice)
+                                BoxShadow(color: Colors.red.withOpacity(shadowOpacity), blurRadius: 20, spreadRadius: 4),
+                            ],
+                          ),
+                          alignment: Alignment.center,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                _isRecordingVoice ? Icons.mic : Icons.mic_none_outlined,
+                                color: _isRecordingVoice ? Colors.red : AppTheme.textMuted,
+                                size: 30,
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                _isRecordingVoice ? "Recording..." : "Hold to Record", 
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold, 
+                                  fontSize: 11,
+                                  color: _isRecordingVoice ? Colors.red.shade800 : AppTheme.textDark,
+                                )
+                              ),
+                            ],
+                          ),
                         ),
-                        const SizedBox(height: 6),
-                        Text(_isRecordingVoice ? "Recording..." : "Hold to Record", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
-                      ],
-                    ),
+                      );
+                    },
                   ),
                 ),
               ),
