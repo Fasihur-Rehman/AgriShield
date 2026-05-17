@@ -1,92 +1,225 @@
 [
   {
-    "disease_id": "dis-001",
-    "disease_name": "Wheat Yellow Rust",
-    "symptoms_urdu": "گندم کے پتوں پر پیلے رنگ کا پاؤڈر یا دھبے بن جانا۔",
-    "symptoms_roman_urdu": "gandum ke paton pe peela powder ya peele dhabe ban jana",
-    "symptoms_english": "Yellow stripe-like pustules or powder appearing on wheat leaves.",
-    "causes": "Fungal pathogen Puccinia striiformis under cool, humid weather.",
-    "treatments": [
-      "Spray Tebuconazole 250 EC at 200 ml per acre.",
-      "Use disease-resistant seed varieties such as Faisalabad-08 or Galaxy-13.",
-      "Avoid excessive nitrogen fertilization."
+    "disease_id": "wheat-rust-001",
+    "common_name": "Wheat Yellow Rust",
+    "urdu_name": "گندم کا زنگ",
+    "roman_urdu_markers": [
+      "peela powder",
+      "peela rang",
+      "zard dhabbay",
+      "zang",
+      "peeli dhool",
+      "gandum zang",
+      "peeli lakeerain"
     ],
-    "urgency_level": "High",
-    "contagion_rate": "High"
+    "model_class_label": "Wheat___Yellow_Rust",
+    "severity": "HIGH",
+    "contagion_rate": 0.85,
+    "complexity_tier": "complex",
+    "required_specialization": "Cereal Rust Specialization",
+    "recommended_treatment": "Apply Propiconazole 25 EC fungicide at 200 ml per acre. Remove and burn infected plant debris immediately. Avoid overhead irrigation for 48 hours after spraying. Use resistant varieties like Galaxy-13 or Faisalabad-08 in future sowing.",
+    "contagion_radius_km": 2.5,
+    "trigger_community_alert": true,
+    "source_crops": ["wheat", "barley"]
   },
   {
-    "disease_id": "dis-002",
-    "disease_name": "Cotton Leaf Curl Virus (CLCuV)",
-    "symptoms_urdu": "کپاس کے پتوں کا اوپر کی طرف مڑ جانا اور رگوں کا موٹا ہو جانا۔",
-    "symptoms_roman_urdu": "kapas ke patay uper ki taraf mur jana aur ragen moti ho jana",
-    "symptoms_english": "Upward curling of leaves, thickening of leaf veins, and enations on the underside.",
-    "causes": "Begomovirus transmitted by the silverfly/whitefly (Bemisia tabaci).",
-    "treatments": [
-      "Spray Diafenthiuron at 200 ml per acre to control whiteflies.",
-      "Eradicate host weeds (e.g. Peeli Booti) around the field boundary.",
-      "Apply potassium-rich fertilizers to enhance crop immunity."
+    "disease_id": "wheat-smut-001",
+    "common_name": "Wheat Loose Smut",
+    "urdu_name": "گندم کی کھلی کانگیاری",
+    "roman_urdu_markers": [
+      "kala powder",
+      "kaali dhool",
+      "baali kali ho jana",
+      "kali baali",
+      "gandum kala hona",
+      "kali baaliyan"
     ],
-    "urgency_level": "High",
-    "contagion_rate": "High"
+    "model_class_label": "Wheat___Loose_Smut",
+    "severity": "MEDIUM",
+    "contagion_rate": 0.55,
+    "complexity_tier": "intermediate",
+    "required_specialization": "Wheat Disease Diagnostic",
+    "recommended_treatment": "Treat seeds with Carboxin + Thiram (Vitavax 200) at 2.5g per kg before sowing. Manually remove and seal infected ears in plastic bags before spore dispersal. Use only certified smut-free seed stocks in next season.",
+    "contagion_radius_km": 0.5,
+    "trigger_community_alert": false,
+    "source_crops": ["wheat"]
   },
   {
-    "disease_id": "dis-003",
-    "disease_name": "Rice Blast",
-    "symptoms_urdu": "چاول کے پتوں اور تنوں پر آنکھ کی شکل کے بھورے دھبے بننا۔",
-    "symptoms_roman_urdu": "chawal ke paton aur tanon par aankh ki shakal ke bhure dhabe banna",
-    "symptoms_english": "Diamond or eye-shaped lesions with grey centers and brown borders on leaves and nodes.",
-    "causes": "Fungus Magnaporthe oryzae thriving in warm, damp environments.",
-    "treatments": [
-      "Apply Tricyclazole 75 WP at 120 grams per acre.",
-      "Ensure proper water management; do not let the soil dry out excessively.",
-      "Burn infected crop residue after harvest to prevent spore hibernation."
+    "disease_id": "cotton-lcv-001",
+    "common_name": "Cotton Leaf Curl Virus",
+    "urdu_name": "کپاس کا پتہ مروڑ وائرس",
+    "roman_urdu_markers": [
+      "patay murna",
+      "patay mur jana",
+      "reghain moti hona",
+      "safed makkhi",
+      "kapas curl",
+      "patay uper mur jana",
+      "ragon ka mota hona"
     ],
-    "urgency_level": "High",
-    "contagion_rate": "High"
+    "model_class_label": "Cotton___Leaf_Curl_Virus",
+    "severity": "HIGH",
+    "contagion_rate": 0.80,
+    "complexity_tier": "complex",
+    "required_specialization": "Cotton Pest Control",
+    "recommended_treatment": "Spray Diafenthiuron 50 WP at 200 ml per acre to control whitefly vector. Eradicate host weeds (Peeli Booti, Tumba) around field boundary. Apply potassium-rich fertilizers to boost crop immunity. Remove and destroy severely infected plants.",
+    "contagion_radius_km": 3.0,
+    "trigger_community_alert": true,
+    "source_crops": ["cotton"]
   },
   {
-    "disease_id": "dis-004",
-    "disease_name": "Wheat Loose Smut",
-    "symptoms_urdu": "گندم کے سٹوں کا کالا پاؤڈر بن کر اڑ جانا۔",
-    "symptoms_roman_urdu": "gandum ke sitton ka kala powder ban kar ur jana",
-    "symptoms_english": "Spikes turn into a dark, black olive-green powdery mass of spores instead of grain.",
-    "causes": "Ustilago tritici fungus infecting seeds internally.",
-    "treatments": [
-      "Treat seeds with Carboxin + Thiram (Vitavax) at 2.5g per kg before sowing.",
-      "Manually remove and bury infected ears in plastic bags before spores disperse.",
-      "Use certified smut-free seed stocks."
+    "disease_id": "cotton-aphids-001",
+    "common_name": "Cotton Aphids",
+    "urdu_name": "کپاس کا تیلا",
+    "roman_urdu_markers": [
+      "hare keere",
+      "chote keede",
+      "lesa mada",
+      "tela",
+      "chipchipa paani",
+      "paton par keere"
     ],
-    "urgency_level": "Medium",
-    "contagion_rate": "Medium"
+    "model_class_label": "Cotton___Aphids",
+    "severity": "MEDIUM",
+    "contagion_rate": 0.50,
+    "complexity_tier": "basic",
+    "required_specialization": "Cotton Pest Control",
+    "recommended_treatment": "Spray Imidacloprid 200 SL at 100 ml per acre. Conserve natural predators like ladybird beetles and lacewing larvae. Apply high-pressure water spray to physically dislodge aphid colonies. Avoid excessive nitrogen fertilization.",
+    "contagion_radius_km": 1.0,
+    "trigger_community_alert": false,
+    "source_crops": ["cotton"]
   },
   {
-    "disease_id": "dis-005",
-    "disease_name": "Cotton Aphids infestation",
-    "symptoms_urdu": "پتوں کی نچلی سطح پر چھوٹے ہرے کیڑے اور چمکدار لیسدار مادہ ہونا۔",
-    "symptoms_roman_urdu": "paton ki nichli satah par chote hare keere aur lachakdar lesdar mada hona",
-    "symptoms_english": "Clusters of tiny green/black insects on undersides of leaves, accompanied by sticky honeydew.",
-    "causes": "Aphis gossypii population explosion in warm, dry weather.",
-    "treatments": [
-      "Spray Imidacloprid at 100 ml per acre.",
-      "Conserve natural predators like ladybird beetles and lacewings.",
-      "Sprinkle water under high pressure to physically dislodge aphids."
+    "disease_id": "rice-blast-001",
+    "common_name": "Rice Blast",
+    "urdu_name": "چاول کا جھلساؤ",
+    "roman_urdu_markers": [
+      "bhure dhabe",
+      "ankh wale dhabe",
+      "patay jalte hain",
+      "tana sota",
+      "chawal blast",
+      "chawal ke daghay",
+      "neela dhaba"
     ],
-    "urgency_level": "Medium",
-    "contagion_rate": "Medium"
+    "model_class_label": "Rice___Blast",
+    "severity": "HIGH",
+    "contagion_rate": 0.78,
+    "complexity_tier": "complex",
+    "required_specialization": "Rice Blast Treatment",
+    "recommended_treatment": "Apply Tricyclazole 75 WP at 120 grams per acre at first sign of lesions. Ensure proper water management; avoid letting paddy soil dry and crack. Burn infected crop residue after harvest to prevent spore overwintering. Use blast-resistant varieties in replanting.",
+    "contagion_radius_km": 2.0,
+    "trigger_community_alert": true,
+    "source_crops": ["rice"]
   },
   {
-    "disease_id": "dis-006",
-    "disease_name": "Potato Late Blight",
-    "symptoms_urdu": "آلو کے پتوں پر کالے اور گیلے دھبے اور نیچے سفید جالا بننا۔",
-    "symptoms_roman_urdu": "aloo ke paton par kale aur geele dhabe aur neeche safed jala banna",
-    "symptoms_english": "Dark, water-soaked lesions on leaves and stems, with white fuzzy mold growing beneath.",
-    "causes": "Oomycete pathogen Phytophthora infestans during cold, foggy, and wet conditions.",
-    "treatments": [
-      "Spray Metalaxyl + Mancozeb (Ridomil Gold) at 250g per acre.",
-      "Ensure excellent field drainage and avoid overhead sprinkler irrigation.",
-      "Harvest only mature, healthy tubers and store in well-ventilated dry cold storage."
+    "disease_id": "maize-blight-001",
+    "common_name": "Maize Northern Leaf Blight",
+    "urdu_name": "مکئی کا پتہ جھلساؤ",
+    "roman_urdu_markers": [
+      "makka blight",
+      "makkay ke patay sukna",
+      "bhaari pattiyan",
+      "dhuaan rang wale daghay",
+      "makkay ka jalana",
+      "grey daghay"
     ],
-    "urgency_level": "High",
-    "contagion_rate": "High"
+    "model_class_label": "Corn___Northern_Leaf_Blight",
+    "severity": "HIGH",
+    "contagion_rate": 0.72,
+    "complexity_tier": "intermediate",
+    "required_specialization": "Vegetable Pathology",
+    "recommended_treatment": "Spray Mancozeb 80 WP at 500 grams per acre at early infection stage. Ensure adequate plant spacing for air circulation. Remove and destroy infected leaves. Apply balanced NPK fertilizer to reduce stress susceptibility.",
+    "contagion_radius_km": 1.5,
+    "trigger_community_alert": true,
+    "source_crops": ["maize", "corn"]
+  },
+  {
+    "disease_id": "sugarcane-redrot-001",
+    "common_name": "Sugarcane Red Rot",
+    "urdu_name": "گنے کی سرخ سڑن",
+    "roman_urdu_markers": [
+      "lal sadna",
+      "tana lal hona",
+      "andar se lal",
+      "ganna sadna",
+      "surkh sadna",
+      "ganna andar se kharab"
+    ],
+    "model_class_label": "Sugarcane___Red_Rot",
+    "severity": "HIGH",
+    "contagion_rate": 0.70,
+    "complexity_tier": "complex",
+    "required_specialization": "Vegetable Pathology",
+    "recommended_treatment": "Immediately remove and destroy infected stools and ratoons. Treat seed canes with Bavistin (Carbendazim) solution (0.1%) for 5 minutes before planting. Avoid waterlogging and improve drainage. Plant only certified disease-free cuttings from healthy crops.",
+    "contagion_radius_km": 1.0,
+    "trigger_community_alert": true,
+    "source_crops": ["sugarcane"]
+  },
+  {
+    "disease_id": "tomato-earlyblight-001",
+    "common_name": "Tomato Early Blight",
+    "urdu_name": "ٹماٹر کی اگیتی جھلساؤ",
+    "roman_urdu_markers": [
+      "tamatar ke daghay",
+      "patte kale hona",
+      "gol daghay",
+      "tamatar jalna",
+      "target wale daghay",
+      "tamatar ke patay girna"
+    ],
+    "model_class_label": "Tomato___Early_Blight",
+    "severity": "MEDIUM",
+    "contagion_rate": 0.65,
+    "complexity_tier": "intermediate",
+    "required_specialization": "Vegetable Pathology",
+    "recommended_treatment": "Spray Chlorothalonil 75 WP at 400 grams per acre every 7–10 days. Remove lower infected leaves to improve airflow. Avoid overhead irrigation; use drip or furrow systems. Rotate crops — do not plant tomatoes in the same field for at least 2 seasons.",
+    "contagion_radius_km": 1.0,
+    "trigger_community_alert": true,
+    "source_crops": ["tomato", "potato", "eggplant"]
+  },
+  {
+    "disease_id": "potato-lateblight-001",
+    "common_name": "Potato Late Blight",
+    "urdu_name": "آلو کی پچھیتی جھلساؤ",
+    "roman_urdu_markers": [
+      "kale geele dhabe",
+      "safed jala neeche",
+      "aloo sadna",
+      "geele dagh",
+      "aloo kharab hona",
+      "aloo ka jalna"
+    ],
+    "model_class_label": "Potato___Late_Blight",
+    "severity": "HIGH",
+    "contagion_rate": 0.82,
+    "complexity_tier": "complex",
+    "required_specialization": "Vegetable Pathology",
+    "recommended_treatment": "Spray Metalaxyl + Mancozeb (Ridomil Gold MZ) at 250g per acre at first sign of disease. Ensure excellent field drainage and avoid overhead sprinkler irrigation. Harvest only mature, fully-skin-set tubers and store in well-ventilated cold storage. Destroy infected haulms before harvest.",
+    "contagion_radius_km": 2.0,
+    "trigger_community_alert": true,
+    "source_crops": ["potato", "tomato"]
+  },
+  {
+    "disease_id": "mango-malformation-001",
+    "common_name": "Mango Malformation",
+    "urdu_name": "آم کی بدشکلی",
+    "roman_urdu_markers": [
+      "aam ki namal booti",
+      "namal",
+      "phool ka ukarna",
+      "bali ukharna",
+      "aam ka phool kharab",
+      "aam malformation"
+    ],
+    "model_class_label": "Mango___Malformation",
+    "severity": "MEDIUM",
+    "contagion_rate": 0.45,
+    "complexity_tier": "intermediate",
+    "required_specialization": "Organic Crop Advisory",
+    "recommended_treatment": "Prune and destroy malformed vegetative and floral panicles 15 cm below visible infection. Spray NAA (Naphthalene Acetic Acid) at 200 ppm during October–November to suppress vegetative malformation. Apply Carbendazim 0.1% or Thiophanate Methyl at bud-break stage. Avoid excess nitrogen fertilization.",
+    "contagion_radius_km": 0.5,
+    "trigger_community_alert": false,
+    "source_crops": ["mango"]
   }
 ]
