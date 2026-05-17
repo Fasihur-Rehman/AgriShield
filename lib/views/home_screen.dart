@@ -829,59 +829,142 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       isScrollControlled: true,
       builder: (context) {
         return Container(
-          height: MediaQuery.of(context).size.height * 0.70,
+          height: MediaQuery.of(context).size.height * 0.75,
           decoration: const BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
-            border: Border(top: BorderSide(color: AppTheme.secondaryMint, width: 2)),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+            boxShadow: [
+              BoxShadow(color: Colors.black12, blurRadius: 20, spreadRadius: 5),
+            ],
           ),
           child: Column(
             children: [
-              const SizedBox(height: 10),
-              Container(width: 35, height: 4, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(10))),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
+              Container(width: 40, height: 5, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(10))),
+              const SizedBox(height: 20),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                padding: const EdgeInsets.symmetric(horizontal: 20.0),
                 child: Row(
-                  children: const [
-                    Icon(Icons.psychology, color: AppTheme.primaryGreen, size: 24),
-                    SizedBox(width: 8),
-                    Text('Google Antigravity Cognitive Mind', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: const [
+                        Icon(Icons.psychology, color: AppTheme.primaryGreen, size: 28),
+                        SizedBox(width: 10),
+                        Text('Google Antigravity Cognitive Mind', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppTheme.textDark)),
+                      ],
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(color: AppTheme.primaryGreen.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
+                      child: const Text("LIVE TELEMETRY", style: TextStyle(color: AppTheme.primaryGreen, fontSize: 9, fontWeight: FontWeight.bold)),
+                    )
                   ],
                 ),
               ),
-              const Divider(color: AppTheme.secondaryMint, height: 20),
+              const Divider(color: AppTheme.secondaryMint, height: 30),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
                   children: [
-                    const Text('Active Task Workplan:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                    const SizedBox(height: 6),
-                    ...trace.tasks.map((task) => Padding(
-                          padding: const EdgeInsets.only(bottom: 4.0),
-                          child: Row(
-                            children: [
-                              Icon(
-                                task.status == "COMPLETED" ? Icons.check_circle : Icons.radio_button_unchecked,
-                                color: task.status == "COMPLETED" ? AppTheme.primaryGreen : AppTheme.textMuted,
-                                size: 16,
-                              ),
-                              const SizedBox(width: 8),
-                              Text('Step ${task.step}: ${task.action}', style: TextStyle(color: task.status == "COMPLETED" ? AppTheme.textDark : AppTheme.textMuted, fontSize: 11)),
-                            ],
-                          ),
-                        )),
-                    const Divider(color: AppTheme.secondaryMint, height: 20),
-                    const Text('Reasoning Timeline:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                    const SizedBox(height: 10),
-                    ...trace.reasoningSteps.map((step) => _buildReasoningTimelineNode(step)),
-                    if (bookController.status == BookingStatus.dispute) ...[
-                      const Divider(color: AppTheme.secondaryMint, height: 20),
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(color: Colors.red.shade50, borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.red.shade200)),
-                        child: Text('🚨 Active Dispute:\n${bookController.disputeMessage}', style: TextStyle(color: Colors.red.shade800, fontSize: 11, fontWeight: FontWeight.bold)),
+                    const Text('Active Task Workplan:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.textDark)),
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppTheme.secondaryMint.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: AppTheme.secondaryMint),
                       ),
+                      child: Column(
+                        children: trace.tasks.map((task) {
+                          final isCompleted = task.status == "COMPLETED";
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 6.0),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  isCompleted ? Icons.check_circle : Icons.pending_outlined,
+                                  color: isCompleted ? AppTheme.primaryGreen : AppTheme.textMuted,
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    'Step ${task.step}: ${task.action}',
+                                    style: TextStyle(
+                                      color: isCompleted ? AppTheme.textDark : AppTheme.textMuted,
+                                      fontSize: 12,
+                                      fontWeight: isCompleted ? FontWeight.bold : FontWeight.normal,
+                                    ),
+                                  ),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: isCompleted ? Colors.green.shade100 : Colors.orange.shade100,
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Text(
+                                    task.status,
+                                    style: TextStyle(
+                                      color: isCompleted ? Colors.green.shade800 : Colors.orange.shade800,
+                                      fontSize: 8,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                )
+                              ],
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                    const Divider(color: AppTheme.secondaryMint, height: 30),
+                    const Text('Step-by-Step Reasoning Timeline:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.textDark)),
+                    const SizedBox(height: 16),
+                    // Vertical Timeline Nodes
+                    ...trace.reasoningSteps.asMap().entries.map((entry) {
+                      final index = entry.key;
+                      final step = entry.value;
+                      final isLast = index == trace.reasoningSteps.length - 1;
+                      return _buildReasoningTimelineNode(step, isLast);
+                    }),
+                    if (bookController.status == BookingStatus.dispute) ...[
+                      const Divider(color: AppTheme.secondaryMint, height: 30),
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: Colors.red.shade50,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: Colors.red.shade200),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(Icons.gavel, color: Colors.red.shade800, size: 24),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'AUTOMATED WALLET REFUND TRIGGERED',
+                                    style: TextStyle(color: Colors.red.shade800, fontSize: 11, fontWeight: FontWeight.bold),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    bookController.disputeMessage,
+                                    style: TextStyle(color: Colors.red.shade700, fontSize: 11),
+                                  ),
+                                ],
+                              ),
+                            )
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 20),
                     ],
                   ],
                 ),
@@ -893,36 +976,73 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
 
-  Widget _buildReasoningTimelineNode(ReasoningStep step) {
-    Color iconColor = AppTheme.primaryGreen;
-    IconData icon = Icons.remove_red_eye;
+  Widget _buildReasoningTimelineNode(ReasoningStep step, bool isLast) {
+    Color themeColor = AppTheme.primaryGreen;
+    IconData stepIcon = Icons.remove_red_eye;
+    
     if (step.type == "Inference") {
-      iconColor = Colors.teal;
-      icon = Icons.insights;
+      themeColor = Colors.teal;
+      stepIcon = Icons.insights;
     } else if (step.type == "Decision") {
-      iconColor = Colors.orange.shade800;
-      icon = Icons.gavel;
+      themeColor = Colors.orange.shade800;
+      stepIcon = Icons.gavel;
     }
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12.0),
+    return IntrinsicHeight(
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(color: iconColor.withOpacity(0.1), shape: BoxShape.circle),
-            child: Icon(icon, color: iconColor, size: 16),
+          // Timeline Connecting line and bubble
+          Column(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: themeColor.withOpacity(0.12),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: themeColor, width: 1.5),
+                ),
+                child: Icon(stepIcon, color: themeColor, size: 18),
+              ),
+              if (!isLast)
+                Expanded(
+                  child: Container(
+                    width: 2,
+                    color: AppTheme.secondaryMint,
+                  ),
+                ),
+            ],
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 14),
+          // Content Card
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(step.type.toUpperCase(), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 9, color: iconColor)),
-                const SizedBox(height: 2),
-                Text(step.content, style: const TextStyle(fontSize: 11, color: AppTheme.textDark)),
-              ],
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 20.0),
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppTheme.secondaryMint),
+                  boxShadow: [
+                    BoxShadow(color: Colors.black.withOpacity(0.01), blurRadius: 4, offset: const Offset(0, 2)),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      step.type.toUpperCase(),
+                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 10, color: themeColor, letterSpacing: 0.8),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      step.content,
+                      style: const TextStyle(fontSize: 11, color: AppTheme.textDark, height: 1.4),
+                    ),
+                  ],
+                ),
+              ),
             ),
           )
         ],
