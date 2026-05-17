@@ -30,12 +30,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  
-  # Responsive clean typography mapping
-  fonts:
-    - family: Outfit
-      fonts:
-        - asset: https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap
-    - family: NotoNastaliqUrdu
-      fonts:
-        - asset: https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap
