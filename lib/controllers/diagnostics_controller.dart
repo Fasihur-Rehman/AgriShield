@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
+import 'package:image_picker/image_picker.dart';
 import '../models/disease_model.dart';
 import '../models/agent_trace_model.dart';
 
@@ -16,6 +17,8 @@ class DiagnosticsController extends ChangeNotifier {
   AgentTraceModel? _activeTrace;
   String _clarificationQuestion = '';
   String _errorMessage = '';
+
+  final ImagePicker _picker = ImagePicker();
 
   // Getters
   DiagnosticStatus get status => _status;
@@ -42,6 +45,28 @@ class DiagnosticsController extends ChangeNotifier {
   void setInputText(String text) {
     _inputText = text;
     notifyListeners();
+  }
+
+  // Task 1.3: Real Camera Capture using ImagePicker
+  Future<void> captureLeafImage(ImageSource source) async {
+    try {
+      final XFile? pickedFile = await _picker.pickImage(
+        source: source,
+        maxWidth: 1024,
+        maxHeight: 1024,
+        imageQuality: 85,
+      );
+      if (pickedFile != null) {
+        _leafImage = File(pickedFile.path);
+        // Automatically inject Roman Urdu simulation when a photo is selected
+        _inputText = "gandum ke patay pe peela powder agaya hai";
+        notifyListeners();
+      }
+    } catch (e) {
+      _errorMessage = "Camera access denied. Please allow permissions in settings.";
+      _status = DiagnosticStatus.error;
+      notifyListeners();
+    }
   }
 
   void reset() {
