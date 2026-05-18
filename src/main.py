@@ -35,6 +35,8 @@ from embeddings.skill_matcher import get_model, precompute_provider_embeddings
 from matching_engine import format_match_trace, match_provider
 from pricing_engine import calculate_dynamic_pricing, detect_current_season
 from scoring_utils import compute_all_bayesian_ratings
+from database import init_db
+from scheduling_matrix import initialize_matrix, get_available_slots
 
 try:
     from agent_core import AgriShieldOrchestrator
@@ -196,46 +198,58 @@ async def startup_event():
     Order matters: model must be in memory before embeddings are computed.
 
     Startup sequence:
-      1. Force model load into RAM
-      2. Load providers from JSON
-      3. Compute Bayesian ratings (Task 8) -- fast, no deps
-      4. Compute skill embeddings (Task 7) -- slower, ~1.5s
-      5. Store enriched providers in app.state
+      1. Init SQLite tables (Task 11 stub, Task 13 expands)
+      2. Force sentence-transformer model load into RAM (Task 7)
+      3. Load providers from JSON
+      4. Compute Bayesian ratings (Task 8) -- fast, no deps
+      5. Compute skill embeddings (Task 7) -- slower, ~1.5s
+      6. Build availability matrix (Task 11) -- instant, numpy
+      7. Store enriched providers in app.state
 
     After this event:
       - app.state.providers is a list of plain dicts, each with:
         - 'rating_bayesian' (float) from Task 8
         - '_embedding' (torch.Tensor, shape 384) from Task 7
-      - app.state.rating_prior_mean is the global prior for live updates
-      - All route handlers can access app.state.providers directly.
+        - 'availability_matrix' (7x14 bool list) from providers.json
+      - app.state.availability_matrix: numpy (N, 7, 14) bool array (Task 11)
+      - app.state.rating_prior_mean: global prior for live updates
     """
-    # 1. Force model load into RAM (avoids cold-start latency on first request)
+    # 1. Init SQLite DB (creates bookings table if not exists)
+    init_db()
+
+    # 2. Force model load into RAM (avoids cold-start latency on first request)
     get_model()
 
-    # 2. Load providers from repository -- returns Pydantic model instances
+    # 3. Load providers from repository -- returns Pydantic model instances
     pydantic_providers = _provider_repo.load_all()
 
-    # 3. Convert to plain dicts (precompute_provider_embeddings expects dicts
+    # 4. Convert to plain dicts (precompute_provider_embeddings expects dicts
     #    with a "skills" key, not Pydantic objects)
     provider_dicts = [p.model_dump() for p in pydantic_providers]
 
-    # 4. -- TASK 8: Bayesian ratings ---------------------------------------
+    # 5. -- TASK 8: Bayesian ratings ----------------------------------------
     provider_dicts, prior_mean = compute_all_bayesian_ratings(provider_dicts)
     app.state.rating_prior_mean = prior_mean
     # -----------------------------------------------------------------------
 
-    # 5. -- TASK 7: Pre-compute embeddings ----------------------------------
+    # 6. -- TASK 7: Pre-compute embeddings -----------------------------------
     #     (~1.5 seconds for 50 providers; runs only once at startup)
     provider_dicts = precompute_provider_embeddings(provider_dicts)
     # -----------------------------------------------------------------------
 
-    # 6. Store enriched provider dicts in app state -- accessible in all routes
+    # 7. -- TASK 11: Build availability matrix -------------------------------
+    #     Instant — reads availability_matrix field already in providers.json
+    app.state.availability_matrix = initialize_matrix(provider_dicts)
+    # -----------------------------------------------------------------------
+
+    # 8. Store enriched provider dicts in app state -- accessible in all routes
     app.state.providers = provider_dicts
 
     print(
         f"[OK] AgriShield backend ready. "
         f"Bayesian ratings computed (prior={prior_mean:.3f}). "
-        f"Skill embeddings pre-computed for {len(provider_dicts)} providers."
+        f"Skill embeddings pre-computed for {len(provider_dicts)} providers. "
+        f"Availability matrix shape={app.state.availability_matrix.shape}."
     )
 
 
@@ -311,6 +325,82 @@ def get_knowledge_base():
     return {
         "count": len(diseases),
         "diseases": [map_disease_to_flutter(d) for d in diseases],
+    }
+
+
+# ---------------------------------------------------------------------------
+# GET /api/providers/available — Task 11: Available Slot Filter
+# ---------------------------------------------------------------------------
+
+@app.get("/api/providers/available", tags=["Providers"])
+def get_available_providers(
+    lat: Optional[float] = Query(
+        default=None,
+        description="Farmer latitude. Required with `lon` for radius filter.",
+    ),
+    lon: Optional[float] = Query(
+        default=None,
+        description="Farmer longitude. Required with `lat` for radius filter.",
+    ),
+    radius_km: float = Query(
+        default=50.0, ge=1.0, le=500.0,
+        description="Search radius in km (default 50 km). Only used with lat+lon.",
+    ),
+    urgency: str = Query(
+        default="next_day",
+        description="'urgent' | 'next_day' | 'flexible'. Filters slot search window.",
+    ),
+):
+    """
+    Returns providers that have at least one open slot in the availability matrix
+    within the next 7 days.
+
+    Task 11 endpoint — consumed by:
+    - Faseeh's Flutter map view (pins bookable doctors)
+    - SchedulingAgent (Samad) for cascade fallback
+
+    Optionally filtered by geographic radius (requires lat+lon).
+    """
+    from scheduling_matrix import find_next_slot as _find_slot
+
+    valid_urgency = {"urgent", "next_day", "flexible"}
+    if urgency not in valid_urgency:
+        from fastapi import HTTPException
+        raise HTTPException(422, f"urgency must be one of {sorted(valid_urgency)}")
+
+    providers = request_app_state_providers = getattr(
+        __import__("fastapi").applications, "_current_app", None
+    )
+
+    # Load enriched providers from repository
+    all_providers = _provider_repo.load_all()
+
+    results = []
+    for p in all_providers:
+        # Optional radius filter
+        if lat is not None and lon is not None:
+            from geo_utils import haversine_km as _hav
+            dist = _hav(lat, lon, p.location.latitude, p.location.longitude)
+            if dist > radius_km:
+                continue
+
+        # Check if this provider has any open slot
+        try:
+            slot = _find_slot(p.provider_id, urgency, lat or 33.6844, lon or 72.9892)
+        except RuntimeError:
+            # Matrix not initialised (test env) — skip
+            slot = None
+
+        if slot is not None:
+            provider_dict = map_provider_to_flutter(p)
+            provider_dict["next_available_slot"] = slot[3]   # time_str
+            provider_dict["next_available_date"] = slot[2]   # date_str
+            results.append(provider_dict)
+
+    return {
+        "count": len(results),
+        "urgency": urgency,
+        "providers_with_slots": results,
     }
 
 
