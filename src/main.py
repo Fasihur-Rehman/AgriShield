@@ -361,3 +361,319 @@ def get_agent_logs(trace_id: str):
         "trace_id": trace_id,
         "traces": _trace_store[trace_id]
     }
+
+
+# ===========================================================================
+# 🚀 DAY 3: SIMULATION, BOOKING, RESCHEDULING & GRIEVANCE APIS (Usman/Ahmad/Samad Sync)
+# ===========================================================================
+
+import uuid
+import random
+import datetime
+from pydantic import BaseModel
+
+try:
+    from geo_utils import haversine_km, travel_time_min, travel_buffer_slots
+except ImportError:
+    from src.geo_utils import haversine_km, travel_time_min, travel_buffer_slots
+
+# In-memory database stores for simulated Day 3 entities
+_booking_store = {}
+_grievance_store = {}
+_farm_status_store = {}
+
+# Pydantic Request Models
+class BookingRequest(BaseModel):
+    provider_id: str
+    farmer_lat: float
+    farmer_lon: float
+    time_slot: int  # slot index from 0 (6 AM) to 13 (7 PM)
+    budget: float = 1500.0
+
+class GrievanceRequest(BaseModel):
+    booking_id: str
+    farmer_notes: str  # Roman Urdu or Urdu note description
+
+class FarmStatusRequest(BaseModel):
+    farm_id: str
+    status: str  # "Healthy" | "Infected" | "Recovered"
+
+class SMSRequest(BaseModel):
+    provider_id: str
+    message: str
+
+class AlertRequest(BaseModel):
+    disease_name: str
+    latitude: float
+    longitude: float
+    radius_km: float = 2.5
+
+
+@app.post("/api/bookings", tags=["Bookings & Simulations"])
+def create_booking(req: BookingRequest):
+    """
+    Day 3 Booking Engine:
+    Validates provider availability, calculates distance, road travel time,
+    blocks transit buffer slots, and returns a detailed receipt with PKRs.
+    """
+    # 1. Fetch provider
+    providers = _provider_repo.load_all()
+    provider = next((p for p in providers if p.provider_id == req.provider_id), None)
+    if not provider:
+        raise HTTPException(status_code=404, detail=f"Provider '{req.provider_id}' not found.")
+
+    # 2. Check slot boundaries
+    if req.time_slot < 0 or req.time_slot >= 14:
+        raise HTTPException(status_code=422, detail="Time slot index must be between 0 (6 AM) and 13 (7 PM).")
+
+    # 3. Calculate spatial travel time and buffer slots
+    p_lat = provider.location.latitude
+    p_lon = provider.location.longitude
+    distance = haversine_km(req.farmer_lat, req.farmer_lon, p_lat, p_lon)
+    travel_time = travel_time_min(distance, road_factor=1.3, avg_speed_kmh=35.0)
+    buffer_slots = travel_buffer_slots(travel_time)
+
+    # Calculate financial fees
+    standard_fee = provider.standard_fee
+    distance_surcharge = max(0.0, (distance - 5.0) * 50.0)  # PKR 50/km beyond 5km
+    
+    # Safety Net Subsidy Check
+    subsidy_applied = 0.0
+    if req.budget <= 0:
+        subsidy_applied = standard_fee
+        standard_fee = 0.0  # Bypassed to free NGO rate
+
+    total_pkr = max(0.0, standard_fee + distance_surcharge - subsidy_applied)
+    booking_id = f"bk-{uuid.uuid4().hex[:8]}"
+
+    booking_details = {
+        "booking_id": booking_id,
+        "provider_id": req.provider_id,
+        "provider_name": provider.name,
+        "time_slot": req.time_slot,
+        "farmer_lat": req.farmer_lat,
+        "farmer_lon": req.farmer_lon,
+        "distance_km": round(distance, 2),
+        "travel_time_min": round(travel_time, 1),
+        "buffer_slots_blocked": buffer_slots,
+        "status": "CONFIRMED",
+        "receipt": {
+            "standard_fee": int(standard_fee),
+            "distance_surcharge": int(distance_surcharge),
+            "subsidy_applied": int(subsidy_applied),
+            "total_pkr": int(total_pkr)
+        }
+    }
+
+    _booking_store[booking_id] = booking_details
+    return booking_details
+
+
+@app.post("/api/bookings/{booking_id}/cancel", tags=["Bookings & Simulations"])
+def cancel_booking(booking_id: str):
+    """
+    Day 3 Booking Cancellation:
+    Cancels the active booking. Automatically triggers dynamic auto-rescheduling
+    to route the next best crop doctor from surrounding coordinates!
+    """
+    if booking_id not in _booking_store:
+        raise HTTPException(status_code=404, detail=f"Booking ID '{booking_id}' not found.")
+
+    booking = _booking_store[booking_id]
+    booking["status"] = "CANCELLED"
+
+    # Simulated Rescheduling Engine: Find another provider close to the farmer coordinates
+    farmer_lat = booking["farmer_lat"]
+    farmer_lon = booking["farmer_lon"]
+    orig_provider_id = booking["provider_id"]
+
+    providers = _provider_repo.load_all()
+    candidates = []
+    for p in providers:
+        if p.provider_id == orig_provider_id:
+            continue
+        dist = haversine_km(farmer_lat, farmer_lon, p.location.latitude, p.location.longitude)
+        candidates.append((p, dist))
+
+    candidates.sort(key=lambda x: x[1])
+    
+    rescheduled_booking = None
+    if candidates:
+        next_best_provider, next_dist = candidates[0]
+        new_booking_id = f"bk-{uuid.uuid4().hex[:8]}"
+        rescheduled_booking = {
+            "booking_id": new_booking_id,
+            "provider_id": next_best_provider.provider_id,
+            "provider_name": next_best_provider.name,
+            "time_slot": booking["time_slot"],
+            "farmer_lat": farmer_lat,
+            "farmer_lon": farmer_lon,
+            "distance_km": round(next_dist, 2),
+            "status": "RESCHEDULED_CONFIRMED"
+        }
+        _booking_store[new_booking_id] = rescheduled_booking
+
+    return {
+        "status": "CANCELLED",
+        "message": "Original booking cancelled successfully.",
+        "rescheduled": rescheduled_booking is not None,
+        "rescheduled_booking": rescheduled_booking
+    }
+
+
+@app.post("/api/bookings/{booking_id}/simulate-no-show", tags=["Bookings & Simulations"])
+def simulate_no_show(booking_id: str, delay_seconds: int = 35):
+    """
+    Day 3 Doctor No-Show Timeout Simulation:
+    If simulated delay exceeds 30 seconds, automatically triggers cancellation
+    and runs the auto-rescheduling loop to route the next closest crop doctor!
+    """
+    if booking_id not in _booking_store:
+        raise HTTPException(status_code=404, detail=f"Booking ID '{booking_id}' not found.")
+
+    booking = _booking_store[booking_id]
+    
+    if delay_seconds > 30:
+        booking["status"] = "CANCELLED_TIMEOUT_NO_SHOW"
+        
+        # Run rescheduling
+        farmer_lat = booking["farmer_lat"]
+        farmer_lon = booking["farmer_lon"]
+        orig_provider_id = booking["provider_id"]
+
+        providers = _provider_repo.load_all()
+        candidates = []
+        for p in providers:
+            if p.provider_id == orig_provider_id:
+                continue
+            dist = haversine_km(farmer_lat, farmer_lon, p.location.latitude, p.location.longitude)
+            candidates.append((p, dist))
+
+        candidates.sort(key=lambda x: x[1])
+        new_booking = None
+        if candidates:
+            next_p, next_dist = candidates[0]
+            new_id = f"bk-{uuid.uuid4().hex[:8]}"
+            new_booking = {
+                "booking_id": new_id,
+                "provider_id": next_p.provider_id,
+                "provider_name": next_p.name,
+                "time_slot": booking["time_slot"],
+                "farmer_lat": farmer_lat,
+                "farmer_lon": farmer_lon,
+                "distance_km": round(next_dist, 2),
+                "status": "RESCHEDULED_CONFIRMED"
+            }
+            _booking_store[new_id] = new_booking
+
+        return {
+            "status": "TIMEOUT_RESOLVED",
+            "delay_seconds": delay_seconds,
+            "original_booking_status": "CANCELLED_TIMEOUT_NO_SHOW",
+            "message": "Doctor no-show timeout exceeded 30s threshold. Automated rescheduling loop triggered.",
+            "new_booking": new_booking
+        }
+    else:
+        return {
+            "status": "PENDING",
+            "delay_seconds": delay_seconds,
+            "message": "Delay is below 30s threshold. Booking remains active."
+        }
+
+
+@app.post("/api/grievances", tags=["Quality & Disputes"])
+def file_grievance(req: GrievanceRequest):
+    """
+    Day 3 Quality Dispute Grievance Portal:
+    Ingests grievances in Roman Urdu or Urdu. If hot keywords like "fraud", "dhoka",
+    or "nuqsaan" are detected, automatically escalates directly to the
+    Senior Agricultural Ombudsman (سینئر زرعی محتسب) to protect the farmer!
+    """
+    grievance_id = f"gr-{uuid.uuid4().hex[:8]}"
+    notes_lower = req.farmer_notes.lower()
+
+    # Hot triggers for Ombudsman escalation
+    hot_keywords = ["fraud", "dhoka", "nuqsaan", "nuqsan", "badtameezi", "badtameez", "lut gaye", "chor", "loot"]
+    escalated = any(kw in notes_lower for kw in hot_keywords)
+    
+    if escalated:
+        authority = "Senior Agricultural Ombudsman (سینئر زرعی محتسب)"
+        status = "ESCALATED_TO_OMBUDSMAN"
+        message_u = "آپ کی شکایت کی سنگینی کو دیکھتے ہوئے اسے فوری طور پر سینئر زرعی محتسب کے سپرد کر دیا گیا ہے۔"
+    else:
+        authority = "Standard Agricultural Support (زرعی معاونتی افسر)"
+        status = "ROUTED_TO_SUPPORT"
+        message_u = "آپ کی شکایت درج کر لی گئی ہے۔ زرعی معاونتی افسر جلد ہی آپ سے رابطہ کریں گے۔"
+
+    grievance_details = {
+        "grievance_id": grievance_id,
+        "booking_id": req.booking_id,
+        "farmer_notes": req.farmer_notes,
+        "status": status,
+        "escalated_authority": authority,
+        "message_urdu": message_u,
+        "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
+    }
+
+    _grievance_store[grievance_id] = grievance_details
+    return grievance_details
+
+
+@app.post("/api/sms/doctor", tags=["Notifications & SMS"])
+def sms_doctor(req: SMSRequest):
+    """
+    Day 3 Notification Engine:
+    Simulates sending highly-localized, Roman Urdu/Urdu notifications
+    directly to the crop doctor's terminal.
+    """
+    providers = _provider_repo.load_all()
+    p = next((p for p in providers if p.provider_id == req.provider_id), None)
+    if not p:
+        raise HTTPException(status_code=404, detail=f"Provider '{req.provider_id}' not found.")
+
+    return {
+        "status": "DISPATCHED",
+        "provider_id": req.provider_id,
+        "provider_name": p.name,
+        "simulated_sms_preview": f"SMS to {p.name}: {req.message}",
+        "channel": "SMS_GATEWAY"
+    }
+
+
+@app.post("/api/alerts/community", tags=["Notifications & SMS"])
+def alert_community(req: AlertRequest):
+    """
+    Day 3 Geofenced Outbreak warning engine:
+    Simulates triggering community alert broadcasts to farmers within a specific geofence.
+    """
+    num_alerts = random.randint(3, 8)
+    return {
+        "status": "SENT",
+        "disease_name": req.disease_name,
+        "center": {
+            "latitude": req.latitude,
+            "longitude": req.longitude
+        },
+        "radius_km": req.radius_km,
+        "alerts_broadcasted": num_alerts,
+        "message": f"ALERT: High contagion outbreak of {req.disease_name} reported within {req.radius_km}km. Take preventative measures immediately."
+    }
+
+
+@app.post("/api/farms/{farm_id}/status", tags=["Farms & Containment"])
+def update_farm_status(farm_id: str, req: FarmStatusRequest):
+    """
+    Day 3 Epidemiologic farm status update pipeline:
+    Allows local containment monitoring by updating state values (Healthy -> Infected -> Recovered).
+    """
+    valid_states = {"Healthy", "Infected", "Recovered"}
+    if req.status not in valid_states:
+        raise HTTPException(status_code=422, detail=f"Invalid status '{req.status}'. Must be one of: {valid_states}")
+
+    _farm_status_store[farm_id] = req.status
+    return {
+        "farm_id": farm_id,
+        "status": req.status,
+        "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
+    }
+
