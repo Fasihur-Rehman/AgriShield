@@ -26,6 +26,8 @@ from typing import Optional
 from fastapi import FastAPI, HTTPException, Query
 
 from repositories import KnowledgeBaseRepository, ProviderRepository
+from embeddings.skill_matcher import get_model, precompute_provider_embeddings
+from scoring_utils import compute_all_bayesian_ratings
 
 # ---------------------------------------------------------------------------
 # Data paths
@@ -53,6 +55,60 @@ app = FastAPI(
     ),
     version="1.0.0",
 )
+
+
+# ---------------------------------------------------------------------------
+# Startup Event — Task 7: pre-compute skill embeddings for all providers
+# ---------------------------------------------------------------------------
+
+@app.on_event("startup")
+async def startup_event():
+    """
+    Runs once when FastAPI/Uvicorn starts.
+    Order matters: model must be in memory before embeddings are computed.
+
+    Startup sequence:
+      1. Force model load into RAM
+      2. Load providers from JSON
+      3. Compute Bayesian ratings (Task 8) -- fast, no deps
+      4. Compute skill embeddings (Task 7) -- slower, ~1.5s
+      5. Store enriched providers in app.state
+
+    After this event:
+      - app.state.providers is a list of plain dicts, each with:
+        - 'rating_bayesian' (float) from Task 8
+        - '_embedding' (torch.Tensor, shape 384) from Task 7
+      - app.state.rating_prior_mean is the global prior for live updates
+      - All route handlers can access app.state.providers directly.
+    """
+    # 1. Force model load into RAM (avoids cold-start latency on first request)
+    get_model()
+
+    # 2. Load providers from repository -- returns Pydantic model instances
+    pydantic_providers = _provider_repo.load_all()
+
+    # 3. Convert to plain dicts (precompute_provider_embeddings expects dicts
+    #    with a "skills" key, not Pydantic objects)
+    provider_dicts = [p.model_dump() for p in pydantic_providers]
+
+    # 4. -- TASK 8: Bayesian ratings ---------------------------------------
+    provider_dicts, prior_mean = compute_all_bayesian_ratings(provider_dicts)
+    app.state.rating_prior_mean = prior_mean
+    # -----------------------------------------------------------------------
+
+    # 5. -- TASK 7: Pre-compute embeddings ----------------------------------
+    #     (~1.5 seconds for 50 providers; runs only once at startup)
+    provider_dicts = precompute_provider_embeddings(provider_dicts)
+    # -----------------------------------------------------------------------
+
+    # 6. Store enriched provider dicts in app state -- accessible in all routes
+    app.state.providers = provider_dicts
+
+    print(
+        f"[OK] AgriShield backend ready. "
+        f"Bayesian ratings computed (prior={prior_mean:.3f}). "
+        f"Skill embeddings pre-computed for {len(provider_dicts)} providers."
+    )
 
 
 # ---------------------------------------------------------------------------
