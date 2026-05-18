@@ -88,3 +88,41 @@ class MockDiagnosticsRepository implements DiagnosticsRepository {
     return DiagnosticResult(disease: disease, trace: trace, confidence: 0.96);
   }
 }
+
+class RestDiagnosticsRepository implements DiagnosticsRepository {
+  final ApiClient apiClient;
+
+  RestDiagnosticsRepository({required this.apiClient});
+
+  @override
+  Future<DiagnosticResult> runDiagnosis({
+    File? image,
+    String? text,
+    File? voice,
+    required double budget,
+  }) async {
+    final fields = <String, String>{
+      'inputText': text ?? '',
+      'budget': budget.toString(),
+      'latitude': '33.6844', // Default G-13 coordinates
+      'longitude': '72.9892',
+    };
+
+    final response = await apiClient.postMultipart(
+      '/api/agent/diagnose',
+      image: image,
+      voice: voice,
+      fields: fields,
+    );
+
+    if (response == null || response['success'] != true) {
+      throw ApiException(response?['clarification'] ?? 'Low parsing confidence. Clarification required.');
+    }
+
+    final disease = DiseaseModel.fromJson(response['disease']);
+    final trace = AgentTraceModel.fromJson(response['trace']);
+    final confidence = (response['confidence'] as num?)?.toDouble() ?? 0.96;
+
+    return DiagnosticResult(disease: disease, trace: trace, confidence: confidence);
+  }
+}

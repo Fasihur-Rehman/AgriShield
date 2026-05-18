@@ -66,15 +66,15 @@ class AgentTraceModel {
   });
 
   factory AgentTraceModel.fromJson(Map<String, dynamic> json) {
-    var tasksJson = json['workplan']?['tasks'] as List? ?? [];
-    var stepsJson = json['reasoning_steps'] as List? ?? [];
+    var tasksJson = json['tasks'] ?? json['workplan']?['tasks'] as List? ?? [];
+    var stepsJson = json['reasoningSteps'] ?? json['reasoning_steps'] as List? ?? [];
 
     return AgentTraceModel(
-      traceId: json['trace_id'] ?? '',
+      traceId: json['trace_id'] ?? json['traceId'] ?? '',
       timestamp: json['timestamp'] ?? '',
-      objective: json['workplan']?['objective'] ?? '',
-      tasks: tasksJson.map((t) => AgentTask.fromJson(t)).toList(),
-      reasoningSteps: stepsJson.map((s) => ReasoningStep.fromJson(s)).toList(),
+      objective: json['objective'] ?? json['workplan']?['objective'] ?? '',
+      tasks: (tasksJson as List).map((t) => AgentTask.fromJson(t)).toList(),
+      reasoningSteps: (stepsJson as List).map((s) => ReasoningStep.fromJson(s)).toList(),
     );
   }
 
