@@ -56,32 +56,59 @@ def init_db() -> None:
     Creates all required tables and indices.
     Safe to call multiple times — uses ``IF NOT EXISTS`` guards.
 
-    Tables created:
-        bookings — core scheduling record (Task 11)
-                   expanded with more fields by Task 13
+    Tables created / updated:
+        bookings    — core scheduling record (Task 11), expanded by Task 13
+        farm_status — one row per farmer, tracks state machine (Task 13)
 
     Indices created:
         idx_bookings_provider_day — speeds up get_previous_booking()
-                                     which queries (provider_id, booking_day)
     """
     with get_connection() as conn:
+        # ── bookings — base schema (Task 11) ─────────────────────────────────
         conn.execute("""
             CREATE TABLE IF NOT EXISTS bookings (
-                booking_id      TEXT PRIMARY KEY,           -- "BK-2026-{uuid4[:8]}"
+                booking_id      TEXT PRIMARY KEY,
                 provider_id     TEXT NOT NULL,
                 farmer_id       TEXT NOT NULL,
-                booking_day     INTEGER NOT NULL,           -- matrix day index (0-6)
-                booking_hour    INTEGER NOT NULL,           -- matrix hour index (0-13)
-                farmer_lat      REAL NOT NULL,              -- for travel buffer of NEXT booking
+                booking_day     INTEGER NOT NULL,
+                booking_hour    INTEGER NOT NULL,
+                farmer_lat      REAL NOT NULL,
                 farmer_lon      REAL NOT NULL,
-                status          TEXT DEFAULT 'CONFIRMED',   -- CONFIRMED | CANCELLED | COMPLETED | NO_SHOW
+                status          TEXT DEFAULT 'CONFIRMED',
                 created_at      TEXT DEFAULT (datetime('now'))
             )
         """)
+
+        # ── bookings — Task 13 rescheduling columns (idempotent ALTER TABLE) ─
+        #    SQLite does not support IF NOT EXISTS on ALTER TABLE; use try/except.
+        _new_columns = [
+            ("raw_text",     "TEXT    DEFAULT ''"),
+            ("max_fee_pkr",  "INTEGER DEFAULT 999999"),
+            ("subsidy_flag", "TEXT    DEFAULT 'NONE'"),
+            ("urgency",      "TEXT    DEFAULT 'next_day'"),
+        ]
+        for col_name, col_def in _new_columns:
+            try:
+                conn.execute(
+                    f"ALTER TABLE bookings ADD COLUMN {col_name} {col_def}"
+                )
+            except Exception:
+                # Column already exists — safe to ignore on re-run
+                pass
+
+        # ── farm_status — Task 13 state machine table ─────────────────────────
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS farm_status (
+                farmer_id  TEXT PRIMARY KEY,
+                status     TEXT DEFAULT 'Healthy',
+                updated_at TEXT DEFAULT (datetime('now'))
+            )
+        """)
+
         conn.execute("""
             CREATE INDEX IF NOT EXISTS idx_bookings_provider_day
                 ON bookings(provider_id, booking_day)
         """)
         conn.commit()
 
-    logger.info("Init SQLite DB at %s: tables created.", DB_PATH)
+    logger.info("Init SQLite DB at %s: bookings + farm_status ready.", DB_PATH)

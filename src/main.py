@@ -38,6 +38,7 @@ from scoring_utils import compute_all_bayesian_ratings
 from database import init_db
 from scheduling_matrix import initialize_matrix, get_available_slots
 from routes.match import router as match_router
+from routes.book import router as book_router
 
 try:
     from agent_core import AgriShieldOrchestrator
@@ -187,9 +188,10 @@ app = FastAPI(
     version="1.0.0",
 )
 
-# Task 12: Register route sub-packages
-# Additional routers (book, sms, alerts, farm-status) will be added in Task 13+
+# Task 12: POST /api/match — provider matching
+# Task 13: POST /api/book  — booking + 5-action simulation engine
 app.include_router(match_router)
+app.include_router(book_router)
 
 # ---------------------------------------------------------------------------
 # Startup Event — Task 7: pre-compute skill embeddings for all providers
