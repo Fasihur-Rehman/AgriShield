@@ -1,21 +1,32 @@
-name: agrishield_app
-description: "AgriShield - AI Service Orchestrator for Farmers"
+name: agrishield_orchestrator
+description: "AgriShield - Autonomous Multimodal AI Service Orchestrator for Pakistan's Smallholder Farmers"
 publish_to: 'none'
+
 version: 1.0.0+1
+
 environment:
-  sdk: '>=3.1.5 <4.0.0'
+  sdk: '>=3.0.0 <4.0.0'
+
 dependencies:
   flutter:
     sdk: flutter
-  cupertino_icons: ^1.0.6
+  
+  # State Management
   provider: ^6.1.1
+  
+  # Network & REST APIs
   http: ^1.2.0
-  dio: ^5.4.0
-  glassmorphism: ^3.0.0
-  google_fonts: ^6.2.1
-  flutter_tflite: ^1.0.1
-  speech_to_text: ^6.5.1
-  geolocator: ^11.0.0
-  google_maps_flutter: ^2.5.3
+  
+  # Image Picker & Media Inputs
+  image_picker: ^1.0.7
+  
+  # UI Aesthetics & Typography
+  google_fonts: ^6.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
 flutter:
   uses-material-design: true
