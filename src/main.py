@@ -37,6 +37,7 @@ from pricing_engine import calculate_dynamic_pricing, detect_current_season
 from scoring_utils import compute_all_bayesian_ratings
 from database import init_db
 from scheduling_matrix import initialize_matrix, get_available_slots
+from routes.match import router as match_router
 
 try:
     from agent_core import AgriShieldOrchestrator
@@ -186,6 +187,9 @@ app = FastAPI(
     version="1.0.0",
 )
 
+# Task 12: Register route sub-packages
+# Additional routers (book, sms, alerts, farm-status) will be added in Task 13+
+app.include_router(match_router)
 
 # ---------------------------------------------------------------------------
 # Startup Event — Task 7: pre-compute skill embeddings for all providers
