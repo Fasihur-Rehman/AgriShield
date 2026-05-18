@@ -23,10 +23,13 @@ if str(_SRC_DIR) not in sys.path:
 
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
+from pydantic import BaseModel, Field
 
 from repositories import KnowledgeBaseRepository, ProviderRepository
 from embeddings.skill_matcher import get_model, precompute_provider_embeddings
+from matching_engine import format_match_trace, match_provider
+from pricing_engine import calculate_dynamic_pricing, detect_current_season
 from scoring_utils import compute_all_bayesian_ratings
 
 # ---------------------------------------------------------------------------
@@ -205,3 +208,182 @@ def get_knowledge_base():
         "count": len(diseases),
         "diseases": [d.model_dump() for d in diseases],
     }
+
+
+# ---------------------------------------------------------------------------
+# POST /api/pricing/quote — Task 10: Dynamic Pricing Engine
+# ---------------------------------------------------------------------------
+
+class PricingQuoteRequest(BaseModel):
+    """Request body for the dynamic pricing quote endpoint."""
+
+    provider_id: str = Field(
+        ...,
+        description="Provider ID from ProviderRepository (e.g. 'prov-001').",
+    )
+    distance_km: float = Field(
+        ..., gt=0,
+        description="Haversine distance from farmer to provider in km.",
+    )
+    urgency_level: str = Field(
+        default="flexible",
+        description="'urgent' | 'next_day' | 'flexible'. Defaults to flexible.",
+    )
+    complexity_tier: str = Field(
+        default="basic",
+        description="'basic' | 'intermediate' | 'complex'. From DiagnosticAgent.",
+    )
+    current_season: str | None = Field(
+        default=None,
+        description="Override season. Auto-detected from system month if omitted.",
+    )
+    farmer_is_returning: bool = Field(
+        default=False,
+        description="True if farmer has a prior completed booking (PKR 150 discount).",
+    )
+    subsidy_flag: bool = Field(
+        default=False,
+        description="True if SafetyNetAgent activated full subsidy. Overrides to PKR 0.",
+    )
+    active_bookings: int = Field(
+        default=1, ge=0,
+        description="Current active bookings count — demand signal for surge.",
+    )
+    available_slots: int = Field(
+        default=5, ge=0,
+        description="Remaining open slots in availability matrix — supply signal.",
+    )
+
+
+@app.post("/api/pricing/quote", tags=["Pricing"])
+def api_pricing_quote(req: PricingQuoteRequest):
+    """
+    Return an itemised dynamic price quote for a farmer-to-provider booking.
+
+    This endpoint is the HTTP surface of Task 10's ``calculate_dynamic_pricing()``.
+    Called by:
+    - Samad's ``PricingAgent`` (Antigravity orchestrator)
+    - Faseeh's Flutter pricing card screen
+
+    **Formula:**
+    ``Final = visit_fee + travel (km x PKR15) + complexity_premium + surge - loyalty - subsidy``
+
+    **Safety net:** If ``subsidy_flag=True``, total is forced to PKR 0 and the
+    full pre-subsidy amount is shown as ``safety_net_subsidy`` for the NGO's records.
+
+    **ML proof:** Response includes ``rf_predicted_price`` and
+    ``rf_feature_importances`` from a Random Forest trained at server startup.
+    """
+    # Lookup provider from module-level repository (avoids re-reading JSON per request)
+    provider = _provider_repo.get_by_id(req.provider_id)
+    if provider is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Provider '{req.provider_id}' not found. "
+                   "Check /api/providers for valid IDs.",
+        )
+
+    # Validate enums early
+    valid_urgency    = {"urgent", "next_day", "flexible"}
+    valid_complexity = {"basic", "intermediate", "complex"}
+    if req.urgency_level not in valid_urgency:
+        raise HTTPException(422, f"urgency_level must be one of {sorted(valid_urgency)}")
+    if req.complexity_tier not in valid_complexity:
+        raise HTTPException(422, f"complexity_tier must be one of {sorted(valid_complexity)}")
+
+    season = req.current_season or detect_current_season()
+
+    receipt = calculate_dynamic_pricing(
+        provider            = provider,
+        distance_km         = req.distance_km,
+        urgency_level       = req.urgency_level,
+        complexity_tier     = req.complexity_tier,
+        current_season      = season,
+        farmer_is_returning = req.farmer_is_returning,
+        subsidy_flag        = req.subsidy_flag,
+        active_bookings     = req.active_bookings,
+        available_slots     = req.available_slots,
+    )
+
+    return {"status": "QUOTED", "receipt": receipt}
+
+
+# ---------------------------------------------------------------------------
+# POST /api/match — Task 9: Weighted Provider Matching
+# ---------------------------------------------------------------------------
+
+class MatchRequest(BaseModel):
+    """Request body for the provider matching endpoint."""
+
+    farmer_lat: float = Field(
+        ..., ge=-90, le=90,
+        description="Farmer GPS latitude in decimal degrees.",
+    )
+    farmer_lon: float = Field(
+        ..., ge=-180, le=180,
+        description="Farmer GPS longitude in decimal degrees.",
+    )
+    raw_text: str = Field(
+        ..., min_length=1,
+        description="Raw farmer input (Roman Urdu / Urdu / English).",
+    )
+    max_fee_pkr: int = Field(
+        default=999_999, ge=0,
+        description="Maximum consultation fee farmer can afford (PKR). 0 = free only.",
+    )
+    allowed_provider_types: list[str] = Field(
+        default=["commercial", "ngo", "philanthropist", "government"],
+        description="Provider types to include. Populated by SafetyNetAgent.",
+    )
+
+
+@app.post("/api/match", tags=["Matching"])
+async def api_match(req: MatchRequest, request: Request):
+    """
+    Run the weighted provider matching algorithm and return top-3 providers.
+
+    This endpoint is the HTTP surface of Task 9's ``match_provider()``.
+    It is called by:
+    - Samad's ``ProviderMatchAgent`` (via Antigravity orchestrator)
+    - Haseeb's Flutter app (provider match card screen)
+
+    The ``search_constraints`` dict is constructed from the request body,
+    mirroring what ``SafetyNetAgent`` would produce for the same budget.
+
+    **Response includes:**
+    - `top_providers`: ranked list of up to 3 providers with score breakdowns
+    - `urdu_reasoning`: 2-sentence Urdu explanation for rank-1 (via Gemini)
+    - `trace`: Antigravity pipeline trace entry for the Agent's Mind drawer
+    - `text_confidence`: confidence that farmer's text was understood
+
+    **Fallback:** If no providers pass filters within 50 km, returns
+    `status: FALLBACK` with `fallback_route: remote_agronomist_core`.
+    """
+    # Validate provider types early (before the async engine call)
+    valid_types = {"commercial", "ngo", "philanthropist", "government"}
+    invalid = set(req.allowed_provider_types) - valid_types
+    if invalid:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Invalid provider type(s): {sorted(invalid)}. "
+                   f"Must be one of: {sorted(valid_types)}.",
+        )
+
+    search_constraints = {
+        "allowed_provider_types": req.allowed_provider_types,
+        "max_fee_pkr":            req.max_fee_pkr,
+        "subsidy_flag":           "FULL_SUBSIDY" if req.max_fee_pkr == 0 else "NONE",
+        "fallback_route":         "remote_agronomist_core",
+    }
+
+    result = await match_provider(
+        farmer_lat=         req.farmer_lat,
+        farmer_lon=         req.farmer_lon,
+        farmer_raw_text=    req.raw_text,
+        search_constraints= search_constraints,
+        providers=          request.app.state.providers,
+    )
+
+    # Attach a clean formatted trace entry for the Agent's Mind drawer
+    result["trace"] = format_match_trace(result)
+    return result
