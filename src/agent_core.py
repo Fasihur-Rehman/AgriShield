@@ -67,14 +67,17 @@ class DiagnosticAgent(AntigravityAgent):
         diagnostic_certainty = image_confidence
 
         for disease in self.knowledge_base:
-            disease_name = disease.get("disease_name", "")
-            symptoms_roman = disease.get("symptoms_roman_urdu", "").lower()
+            disease_name = disease.get("common_name", "")
+            # roman_urdu_markers is a list of strings
+            smarkers = [m.lower() for m in disease.get("roman_urdu_markers", [])]
             
             # Substring match for disease name OR strong keyword symptom matches
-            symptom_matches = sum(1 for m in extracted_markers if m in symptoms_roman)
+            symptom_matches = sum(1 for m in extracted_markers if any(m in sm for sm in smarkers))
             
             # Match if vision label is inside disease name (e.g. "Wheat Rust" inside "Wheat Yellow Rust")
-            vision_match = (image_label.lower() in disease_name.lower()) or (disease_name.lower() in image_label.lower())
+            vision_match = False
+            if disease_name and image_label:
+                vision_match = (image_label.lower() in disease_name.lower()) or (disease_name.lower() in image_label.lower())
             
             if vision_match:
                 matched_disease = disease
@@ -89,15 +92,19 @@ class DiagnosticAgent(AntigravityAgent):
                 break
 
         if matched_disease:
-            severity = matched_disease.get("urgency_level", "Medium")
-            # Map contagion rate string to float
-            rate_str = matched_disease.get("contagion_rate", "Medium")
-            rate_map = {"High": 0.85, "Medium": 0.50, "Low": 0.20}
-            contagion_rate = rate_map.get(rate_str, 0.4)
-            treatment = matched_disease.get("treatments", ["Consult local expert"])[0]
+            severity = matched_disease.get("severity", "Medium")
+            # Map contagion rate float/string
+            crate = matched_disease.get("contagion_rate", 0.4)
+            if isinstance(crate, (int, float)):
+                contagion_rate = float(crate)
+            else:
+                rate_map = {"High": 0.85, "Medium": 0.50, "Low": 0.20}
+                contagion_rate = rate_map.get(str(crate), 0.4)
+                
+            treatment = matched_disease.get("recommended_treatment", "Consult local expert")
             
             trace.append(self.log_step("Decision", 
-                f"Successfully fused signals. Diagnosed '{matched_disease.get('disease_name')}' "
+                f"Successfully fused signals. Diagnosed '{matched_disease.get('common_name')}' "
                 f"with {diagnostic_certainty*100:.1f}% certainty. Severity: {severity}. Contagion Rate: {contagion_rate}."))
         else:
             trace.append(self.log_step("Decision", 
@@ -111,7 +118,7 @@ class DiagnosticAgent(AntigravityAgent):
 
         return {
             "success": True,
-            "disease_name": matched_disease.get("disease_name"),
+            "disease_name": matched_disease.get("common_name"),
             "severity": severity,
             "contagion_rate": contagion_rate,
             "treatment": treatment,
