@@ -43,3 +43,11 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Python/virtualenv related (from Ahmad's branch)
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.log
+*.tmp
