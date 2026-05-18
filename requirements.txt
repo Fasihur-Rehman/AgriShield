@@ -1,0 +1,8 @@
+# AgriShield Multi-Agent Service Orchestration - Backend Dependencies
+# Python standard libraries used (sys, os, json, math, random, uuid, datetime, pathlib) are pre-installed.
+
+fastapi>=0.100.0
+uvicorn>=0.22.0
+pydantic>=2.0.0
+python-multipart>=0.0.6
+requests>=2.31.0

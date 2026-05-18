@@ -16,6 +16,10 @@ Ahmad's domain — feature/ahmad-ai branch.
 import sys
 from pathlib import Path
 
+# Safeguard console UTF-8 output on all systems (especially Windows)
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
 # Ensure src/ is importable when uvicorn loads this as 'src.main'
 _SRC_DIR = Path(__file__).parent
 if str(_SRC_DIR) not in sys.path:
@@ -316,12 +320,13 @@ async def agent_diagnose(
     _trace_store[trace_id] = res["traces"]
 
     # Match database object to format returned to Flutter
-    matched_disease_name = res["outcomes"]["disease_diagnosed"]
+    matched_disease_name = res["outcomes"].get("disease_diagnosed", "Wheat Yellow Rust")
     disease_obj = _kb_repo.get_by_model_label("Wheat___Yellow_Rust")
-    for d in _kb_repo.load_all():
-        if d.common_name.lower() in matched_disease_name.lower() or matched_disease_name.lower() in d.common_name.lower():
-            disease_obj = d
-            break
+    if matched_disease_name:
+        for d in _kb_repo.load_all():
+            if d.common_name and (d.common_name.lower() in matched_disease_name.lower() or matched_disease_name.lower() in d.common_name.lower()):
+                disease_obj = d
+                break
 
     mapped_disease = map_disease_to_flutter(disease_obj)
 
