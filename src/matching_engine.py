@@ -510,21 +510,42 @@ async def match_provider(
     )
 
     # ── Step 7: Build structured response ────────────────────────────────────
+    #    Task 11: lazy import find_next_slot to populate next_available_slot
+    try:
+        from scheduling_matrix import find_next_slot as _find_slot
+        _scheduling_ready = True
+    except (ImportError, RuntimeError):
+        _scheduling_ready = False
+
     result_providers: list[dict[str, Any]] = []
     for rank, item in enumerate(top, start=1):
         p = item["provider"]
+
+        # Populate next available slot from Task 11 matrix (graceful fallback)
+        next_slot_time = None
+        next_slot_date = None
+        if _scheduling_ready:
+            try:
+                slot = _find_slot(p["provider_id"], "next_day", farmer_lat, farmer_lon)
+                if slot is not None:
+                    next_slot_date = slot[2]   # ISO date string
+                    next_slot_time = slot[3]   # human-readable time string
+            except (RuntimeError, ValueError, KeyError):
+                pass  # matrix not yet initialised — field stays None
+
         result_providers.append({
-            "rank":               rank,
-            "provider_id":        p["provider_id"],
-            "name":               p["name"],
-            "distance_km":        item["score_breakdown"]["distance_km"],
-            "fee_pkr":            int(p.get("standard_fee", 0)),
-            "provider_type":      p.get("provider_type", "commercial"),
-            "score":              item["score"],
-            "raw_score":          item["raw_score"],
-            "score_breakdown":    item["score_breakdown"],
-            "urdu_reasoning":     urdu_reasoning if rank == 1 else None,
-            "next_available_slot": None,   # filled by SchedulingAgent (Task 11)
+            "rank":                rank,
+            "provider_id":         p["provider_id"],
+            "name":                p["name"],
+            "distance_km":         item["score_breakdown"]["distance_km"],
+            "fee_pkr":             int(p.get("standard_fee", 0)),
+            "provider_type":       p.get("provider_type", "commercial"),
+            "score":               item["score"],
+            "raw_score":           item["raw_score"],
+            "score_breakdown":     item["score_breakdown"],
+            "urdu_reasoning":      urdu_reasoning if rank == 1 else None,
+            "next_available_slot": next_slot_time,   # Task 11 ✓
+            "next_available_date": next_slot_date,   # Task 11 ✓
         })
 
     content = (
