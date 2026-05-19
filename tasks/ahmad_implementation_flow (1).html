@@ -1,0 +1,321 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+body{font-family:var(--font-sans)}
+.day-header{display:flex;align-items:center;gap:10px;margin:24px 0 12px}
+.day-pill{font-size:11px;font-weight:500;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.d1{background:var(--color-background-info);color:var(--color-text-info)}
+.d2{background:var(--color-background-warning);color:var(--color-text-warning)}
+.d3{background:var(--color-background-success);color:var(--color-text-success)}
+.d4{background:#EEEDFE;color:#3C3489}
+.d5{background:#FAECE7;color:#712B13}
+.day-title{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.day-sub{font-size:12px;color:var(--color-text-secondary);margin-left:auto}
+.step{display:flex;gap:12px;margin-bottom:8px;cursor:pointer;border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary);padding:14px 16px;transition:border-color .15s}
+.step:hover{border-color:var(--color-border-secondary)}
+.step.done{border-color:var(--color-border-success);background:var(--color-background-success)}
+.step.done .step-num{background:var(--color-background-success);color:var(--color-text-success);border-color:var(--color-border-success)}
+.step.done .step-title{color:var(--color-text-success)}
+.step-num{width:26px;height:26px;border-radius:50%;border:0.5px solid var(--color-border-secondary);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:var(--color-text-secondary);flex-shrink:0;margin-top:1px;transition:all .15s}
+.step-body{flex:1;min-width:0}
+.step-title{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:3px}
+.step-desc{font-size:12px;color:var(--color-text-secondary);line-height:1.55}
+.step-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:4px;background:var(--color-background-secondary);color:var(--color-text-secondary);font-family:var(--font-mono)}
+.tag.blocker{background:#FCEBEB;color:#A32D2D}
+.tag.output{background:#EAF3DE;color:#3B6D11}
+.tag.tool{background:#E6F1FB;color:#185FA5}
+.step-check{margin-left:auto;flex-shrink:0;font-size:18px;color:var(--color-text-tertiary);line-height:1;padding-top:1px}
+.step.done .step-check{color:var(--color-text-success)}
+.connector{width:0.5px;height:10px;background:var(--color-border-secondary);margin:0 0 0 25px}
+.blocker-note{font-size:11px;color:var(--color-text-danger);background:var(--color-background-danger);border-radius:var(--border-radius-md);padding:5px 10px;margin-bottom:8px;border:0.5px solid var(--color-border-danger)}
+.progress-bar{height:4px;background:var(--color-border-tertiary);border-radius:99px;overflow:hidden;margin-bottom:20px}
+.progress-fill{height:100%;border-radius:99px;background:var(--color-text-success);transition:width .3s}
+.stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:20px}
+.stat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;text-align:center}
+.stat-val{font-size:18px;font-weight:500;color:var(--color-text-primary)}
+.stat-label{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.reset-btn{font-size:12px;color:var(--color-text-secondary);cursor:pointer;text-decoration:underline;float:right;margin-top:-18px}
+</style>
+
+<h2 class="sr-only">Ahmad's step-by-step feature implementation flow for AgriShield, organized by day with dependency tracking</h2>
+
+<div style="padding:1rem 0">
+
+<div class="stat-row" id="stats">
+  <div class="stat"><div class="stat-val" id="s-done">0</div><div class="stat-label">Completed</div></div>
+  <div class="stat"><div class="stat-val" id="s-left">18</div><div class="stat-label">Remaining</div></div>
+  <div class="stat"><div class="stat-val" id="s-pct">0%</div><div class="stat-label">Progress</div></div>
+  <div class="stat"><div class="stat-val" id="s-day">Day 1</div><div class="stat-label">Current phase</div></div>
+</div>
+
+<div class="progress-bar"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+<span class="reset-btn" onclick="resetAll()">Reset all</span>
+
+<div class="day-header">
+  <span class="day-pill d1">Day 1</span>
+  <span class="day-title">Foundation — Server, Schemas & Geo Utils</span>
+  <span class="day-sub">Block 1–2 · 09:00–18:00</span>
+</div>
+<p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:12px">Everything here is a dependency for every other module. Do these before writing any matching or pricing logic.</p>
+
+<div class="blocker-note"><i class="ti ti-alert-triangle" style="font-size:13px;vertical-align:-1px;margin-right:4px" aria-hidden="true"></i>Haseeb cannot connect Flutter until /api/providers and /api/knowledge-base are live. These are your Day 1 hard-blocking deliverables.</div>
+
+<div class="step" onclick="toggle(this,1)">
+  <div class="step-num">1</div>
+  <div class="step-body">
+    <div class="step-title">Scaffold FastAPI project structure</div>
+    <div class="step-desc">Create virtual environment, install FastAPI + Uvicorn + Pydantic. Set up folder layout: src/, data/, models/. Write main.py entry point. Confirm server starts on port 8000 with no errors.</div>
+    <div class="step-meta"><span class="tag tool">fastapi</span><span class="tag tool">uvicorn</span><span class="tag tool">pydantic</span><span class="tag output">main.py running</span></div>
+  </div>
+  <div class="step-check">&#10003;</div>
+</div>
+<div class="connector"></div>
+
+<div class="step" onclick="toggle(this,2)">
+  <div class="step-num">2</div>
+  <div class="step-body">
+    <div class="step-title">Design and populate providers.json (50 entries)</div>
+    <div class="step-desc">Write all 50 provider objects with every required field: provider_id, name, role, provider_type, skills, location lat/lon, standard_fee, rating, rating_bayesian, reliability_score, cancellation_rate, capacity, active_workload, availability_matrix (7×14), languages, is_ngo_subsidized. Mix types: commercial, ngo, philanthropist, government.</div>
+    <div class="step-meta"><span class="tag output">providers.json</span><span class="tag blocker">Blocks: step 9 (matching)</span></div>
+  </div>
+  <div class="step-check">&#10003;</div>
+</div>
+<div class="connector"></div>
+
+<div class="step" onclick="toggle(this,3)">
+  <div class="step-num">3</div>
+  <div class="step-body">
+    <div class="step-title">Design and populate knowledge_base.json (10 diseases)</div>
+    <div class="step-desc">Write 10 disease records: wheat rust, wheat loose smut, cotton leaf curl virus, cotton aphids, rice blast, and 5 others. Each needs: disease_id, roman_urdu_markers[], model_class_label, severity, contagion_rate, complexity_tier, required_specialization, recommended_treatment, contagion_radius_km, trigger_community_alert.</div>
+    <div class="step-meta"><span class="tag output">knowledge_base.json</span><span class="tag blocker">Blocks: step 7 (diagnosis)</span></div>
+  </div>
+  <div class="step-check">&#10003;</div>
+</div>
+<div class="connector"></div>
+
+<div class="step" onclick="toggle(this,4)">
+  <div class="step-num">4</div>
+  <div class="step-body">
+    <div class="step-title">Write repository loader classes</div>
+    <div class="step-desc">Write ProviderRepository and KnowledgeBaseRepository classes in src/repositories.py. Methods: load_all(), filter_by_type(), filter_by_radius(lat, lon, km), get_by_id(). Use Pydantic models for schema validation on load so bad data is caught at startup, not runtime.</div>
+    <div class="step-meta"><span class="tag tool">pydantic</span><span class="tag output">repositories.py</span><span class="tag blocker">Blocks: steps 9, 10, 11</span></div>
+  </div>
+  <div class="step-check">&#10003;</div>
+</div>
+<div class="connector"></div>
+
+<div class="step" onclick="toggle(this,5)">
+  <div class="step-num">5</div>
+  <div class="step-body">
+    <div class="step-title">Build Haversine + travel buffer utility module</div>
+    <div class="step-desc">Write src/geo_utils.py: haversine_km(lat1, lon1, lat2, lon2), travel_time_min(distance_km, road_factor=1.3, avg_speed=35), and travel_buffer_slots(travel_min). This utility is imported by matching, scheduling, and the spread prevention agent. Test with known coordinates (G-11 to G-13, Islamabad).</div>
+    <div class="step-meta"><span class="tag tool">math</span><span class="tag output">geo_utils.py</span><span class="tag blocker">Blocks: steps 9, 12</span></div>
+  </div>
+  <div class="step-check">&#10003;</div>
+</div>
+<div class="connector"></div>
+
+<div class="step" onclick="toggle(this,6)">
+  <div class="step-num">6</div>
+  <div class="step-body">
+    <div class="step-title">Expose base REST endpoints: GET /api/providers and GET /api/knowledge-base</div>
+    <div class="step-desc">Wire repository classes to FastAPI routes. Add query params: /api/providers?lat=&lon=&radius_km=&type=. Return clean JSON. Test with curl or Postman. Run ngrok and send the tunnel URL to Haseeb immediately — he needs this for Day 1 night integration sync.</div>
+    <div class="step-meta"><span class="tag tool">ngrok</span><span class="tag output">2 endpoints live</span><span class="tag blocker">Haseeb sync tonight</span></div>
+  </div>
+  <div class="step-check">&#10003;</div>
+</div>
+
+<div class="day-header">
+  <span class="day-pill d2">Day 2</span>
+  <span class="day-title">Core Intelligence — Matching, Pricing & Scheduling</span>
+  <span class="day-sub">Block 4–5 · 09:00–18:00</span>
+</div>
+<p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:12px">This is your heaviest day. The matching engine is 20% of the judging rubric by itself. Do it in the exact order below — each step is an input to the next.</p>
+
+<div class="step" onclick="toggle(this,7)">
+  <div class="step-num">7</div>
+  <div class="step-body">
+    <div class="step-title">Build multilingual skill-match embeddings (NLP cosine similarity)</div>
+    <div class="step-desc">Load paraphrase-multilingual-MiniLM-L12-v2 from sentence-transformers. Pre-compute embeddings for all provider specialization strings at server startup and cache them in memory. Write cosine_skill_match(farmer_issue_text, provider_embeddings) function. This feeds directly into the matching score as skill_match_score.</div>
+    <div class="step-meta"><span class="tag tool">sentence-transformers</span><span class="tag tool">HuggingFace</span><span class="tag output">embeddings cache</span><span class="tag blocker">Blocks: step 9</span></div>
+  </div>
+  <div class="step-check">&#10003;</div>
+</div>
+<div class="connector"></div>
+
+<div class="step" onclick="toggle(this,8)">
+  <div class="step-num">8</div>
+  <div class="step-body">
+    <div class="step-title">Build Bayesian rating calculator</div>
+    <div class="step-desc">Write bayesian_rating(ratings_list, prior_mean=3.5, prior_weight=5) in src/scoring_utils.py. Run it over all 50 providers at startup, store rating_bayesian on each provider object. This prevents new providers with 1 rating from gaming the score. Very short to write but judges notice it in the trace.</div>
+    <div class="step-meta"><span class="tag tool">python</span><span class="tag output">scoring_utils.py</span><span class="tag blocker">Blocks: step 9</span></div>
+  </div>
+  <div class="step-check">&#10003;</div>
+</div>
+<div class="connector"></div>
+
+<div class="step" onclick="toggle(this,9)">
+  <div class="step-num">9</div>
+  <div class="step-body">
+    <div class="step-title">Implement match_provider() — the 7-factor weighted scoring engine</div>
+    <div class="step-desc">Write src/matching_engine.py. Function: match_provider(farmer_lat, farmer_lon, issue_text, max_fee, allowed_types, top_n=3). Compute all 6 score components, apply weights (0.30 distance, 0.20 rating, 0.15 reliability, 0.15 skill_match, -0.10 cancellation_risk, -0.10 workload_penalty), sort descending, return top_n. Also write batch_match(farmers_list, providers_list) using scipy Hungarian algorithm for multi-farmer mode.</div>
+    <div class="step-meta"><span class="tag tool">scipy</span><span class="tag tool">numpy</span><span class="tag output">matching_engine.py</span><span class="tag blocker">Blocks: POST /api/match</span></div>
+  </div>
+  <div class="step-check">&#10003;</div>
+</div>
+<div class="connector"></div>
+
+<div class="step" onclick="toggle(this,10)">
+  <div class="step-num">10</div>
+  <div class="step-body">
+    <div class="step-title">Implement calculate_dynamic_pricing()</div>
+    <div class="step-desc">Write src/pricing_engine.py. Inputs: provider, distance_km, urgency_level, complexity_tier, current_season, farmer_is_returning, subsidy_flag. Apply the full formula: base + travel_allowance + complexity_premium, then × surge multiplier (demand/supply capped at 3×), × season_multiplier, × urgency_factor, then subtract loyalty_discount and safety_net_subsidy. Return itemized receipt dict. Train a Random Forest Regressor on 50 mock booking rows as a secondary price predictor — show feature_importances_ in the agent trace.</div>
+    <div class="step-meta"><span class="tag tool">sklearn</span><span class="tag tool">pandas</span><span class="tag output">pricing_engine.py</span><span class="tag blocker">Blocks: POST /api/pricing/quote</span></div>
+  </div>
+  <div class="step-check">&#10003;</div>
+</div>
+<div class="connector"></div>
+
+<div class="step" onclick="toggle(this,11)">
+  <div class="step-num">11</div>
+  <div class="step-body">
+    <div class="step-title">Build availability matrix + scheduling logic</div>
+    <div class="step-desc">Write src/scheduling_matrix.py. Use numpy bool array shape (50, 7, 14) — 50 providers × 7 days × 14 hours (6AM–8PM). Functions: find_next_slot(provider_id, urgency, farmer_location), lock_slot(provider_id, day, hour), restore_slot(provider_id, day, hour), inject_travel_buffer(provider_id, day, hour, farmer_location). Call geo_utils.travel_time_min() for the buffer calculation. Persist matrix to SQLite between requests.</div>
+    <div class="step-meta"><span class="tag tool">numpy</span><span class="tag tool">sqlite</span><span class="tag output">scheduling_matrix.py</span><span class="tag blocker">Blocks: POST /api/book</span></div>
+  </div>
+  <div class="step-check">&#10003;</div>
+</div>
+<div class="connector"></div>
+
+<div class="step" onclick="toggle(this,12)">
+  <div class="step-num">12</div>
+  <div class="step-body">
+    <div class="step-title">Wire POST /api/match and POST /api/pricing/quote endpoints</div>
+    <div class="step-desc">Expose matching_engine and pricing_engine as FastAPI routes with Pydantic request/response schemas. Add Gemini API call inside /api/match to generate the Urdu reasoning sentence for the top provider. Test both endpoints end-to-end. Send updated ngrok URL to Haseeb and Samad.</div>
+    <div class="step-meta"><span class="tag tool">gemini api</span><span class="tag output">2 endpoints live</span><span class="tag blocker">Samad needs /api/match for agent loop</span></div>
+  </div>
+  <div class="step-check">&#10003;</div>
+</div>
+
+<div class="day-header">
+  <span class="day-pill d3">Day 3</span>
+  <span class="day-title">Simulation Engine & State Transitions</span>
+  <span class="day-sub">Block 7–8 · 09:00–18:00</span>
+</div>
+<p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:12px">This is the "critical requirement" block — judges need to see actions being executed, not just recommended. Build all mock API triggers and the before/after state machine.</p>
+
+<div class="step" onclick="toggle(this,13)">
+  <div class="step-num">13</div>
+  <div class="step-body">
+    <div class="step-title">Build POST /api/book — booking creation with slot locking</div>
+    <div class="step-desc">Write the booking endpoint: validate provider + farmer IDs, call scheduling_matrix.find_next_slot(), inject travel buffer, lock_slot(), write booking record to SQLite (booking_id, provider_id, farmer_id, day, time, location, status). Return booking_id and confirmed time. Handle cascade: if slot taken, try provider rank 2 then rank 3 automatically.</div>
+    <div class="step-meta"><span class="tag tool">sqlite</span><span class="tag output">POST /api/book live</span><span class="tag blocker">Blocks: simulation chain</span></div>
+  </div>
+  <div class="step-check">&#10003;</div>
+</div>
+<div class="connector"></div>
+
+<div class="step" onclick="toggle(this,14)">
+  <div class="step-num">14</div>
+  <div class="step-body">
+    <div class="step-title">Build mock simulation endpoints (SMS, alerts, farm status)</div>
+    <div class="step-desc">Write src/simulation_engine.py with SimulationTrigger class. Implement 3 mock endpoints: POST /api/sms/doctor (generate SMS payload with farmer location + diagnosis + scheduled time, return mock message_id), POST /api/alerts/community (haversine query to find neighboring farms within contagion_radius_km, broadcast alert), PUT /api/farm/status (state machine: Healthy → Infected → Treatment Assigned → Recovered). Log all actions with timestamps.</div>
+    <div class="step-meta"><span class="tag tool">haversine</span><span class="tag tool">sqlite</span><span class="tag output">3 endpoints live</span><span class="tag blocker">Judges score this 15%</span></div>
+  </div>
+  <div class="step-check">&#10003;</div>
+</div>
+<div class="connector"></div>
+
+<div class="step" onclick="toggle(this,15)">
+  <div class="step-num">15</div>
+  <div class="step-body">
+    <div class="step-title">Build before/after state snapshot system</div>
+    <div class="step-desc">Before every booking, snapshot the current state of: farm_id status, provider_availability slot, neighboring_farms alert status. After simulation completes, snapshot again. Store both in the booking record. Expose as part of the /api/agent/diagnose response under "state_transition": {"before": {...}, "after": {...}}. This is Faseeh's data source for the outcome visualization map.</div>
+    <div class="step-meta"><span class="tag output">state_transition in response</span><span class="tag blocker">Faseeh's map needs this</span></div>
+  </div>
+  <div class="step-check">&#10003;</div>
+</div>
+<div class="connector"></div>
+
+<div class="step" onclick="toggle(this,16)">
+  <div class="step-num">16</div>
+  <div class="step-body">
+    <div class="step-title">Build cancellation webhook + auto-rescheduling</div>
+    <div class="step-desc">Write POST /api/webhooks/cancellation. On trigger: restore_slot(), downgrade provider reliability_score by -0.05, find next-ranked provider using match_provider() from original request context, auto-book them, notify farmer with new provider details in Urdu. Also implement the 30-minute no-show watchdog: schedule a background task on booking creation that fires if provider check-in is not received within 1800 seconds.</div>
+    <div class="step-meta"><span class="tag tool">fastapi background tasks</span><span class="tag output">POST /api/webhooks/cancellation</span></div>
+  </div>
+  <div class="step-check">&#10003;</div>
+</div>
+
+<div class="day-header">
+  <span class="day-pill d4">Day 4</span>
+  <span class="day-title">Main Agent Endpoint & Trace Pipeline</span>
+  <span class="day-sub">Block — Full day</span>
+</div>
+<p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:12px">Wire everything into the single POST /api/agent/diagnose endpoint that Samad's orchestrator calls. This is where Ahmad and Samad's work merges.</p>
+
+<div class="step" onclick="toggle(this,17)">
+  <div class="step-num">17</div>
+  <div class="step-body">
+    <div class="step-title">Build POST /api/agent/diagnose — the master endpoint</div>
+    <div class="step-desc">Wire the full pipeline: receive image_b64 + voice_transcript + farmer_location + budget → call matching_engine → call scheduling_matrix → call pricing_engine → call simulation_engine → collect all agent trace objects into pipeline_trace[] → return the complete AgriShield response JSON (trace_id, workplan, pipeline_trace, diagnosis, matched_provider, booking, price_breakdown, state_transition). This is the endpoint Samad's Antigravity orchestrator calls and Faseeh's Flutter app displays.</div>
+    <div class="step-meta"><span class="tag output">POST /api/agent/diagnose</span><span class="tag blocker">Everything converges here</span><span class="tag blocker">Judges see this 25%+20%</span></div>
+  </div>
+  <div class="step-check">&#10003;</div>
+</div>
+<div class="connector"></div>
+
+<div class="step" onclick="toggle(this,18)">
+  <div class="step-num">18</div>
+  <div class="step-body">
+    <div class="step-title">Build GET /api/agent/logs/{trace_id} and expose en-route GPS timer</div>
+    <div class="step-desc">Store each pipeline_trace JSON keyed by trace_id in SQLite. Expose as GET endpoint so Faseeh's "Agent's Mind" drawer can poll it live. Also build simulated en-route GPS update: after booking confirmation, generate a list of intermediate lat/lon coordinates between provider's last location and farmer's location, stream them every 10 seconds as a background task — Faseeh reads these for the animated route map.</div>
+    <div class="step-meta"><span class="tag tool">sqlite</span><span class="tag output">GET /api/agent/logs/{id}</span><span class="tag blocker">Faseeh's drawer + map</span></div>
+  </div>
+  <div class="step-check">&#10003;</div>
+</div>
+
+<div class="day-header">
+  <span class="day-pill d5">Day 5</span>
+  <span class="day-title">Load Testing, Fallbacks & Demo Polish</span>
+  <span class="day-sub">Block 9 · Morning only</span>
+</div>
+<p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:12px">Stop building new features. Harden what exists, run load tests, validate all fallback paths, and support the demo recording.</p>
+
+<div class="step" onclick="toggle(this,19) " style="margin-bottom:0">
+  <div class="step-num">19</div>
+  <div class="step-body">
+    <div class="step-title">Load test, fallback validation & demo scenario lock</div>
+    <div class="step-desc">Run REST API load tests (locust or wrk). Validate all 5 fallback paths: maps outage → cached bounding box, no provider in radius → expand +10km, zero budget → philanthropist route, image quality fail → clarification dialog, provider cancellation → auto-reschedule. Lock the canonical demo scenario (G-13 wheat rust + "sasta doctor" voice). Record a dry-run of the full pipeline. Fix any latency issues. Package as final APK + backend for Usman's submission video.</div>
+    <div class="step-meta"><span class="tag tool">locust</span><span class="tag output">stable demo build</span><span class="tag output">v1.0-submission-ready</span></div>
+  </div>
+  <div class="step-check">&#10003;</div>
+</div>
+
+</div>
+
+<script>
+const total = 19;
+function toggle(el, n){
+  el.classList.toggle('done');
+  updateStats();
+}
+function updateStats(){
+  const done = document.querySelectorAll('.step.done').length;
+  const left = total - done;
+  const pct = Math.round(done/total*100);
+  document.getElementById('s-done').textContent = done;
+  document.getElementById('s-left').textContent = left;
+  document.getElementById('s-pct').textContent = pct+'%';
+  document.getElementById('prog').style.width = pct+'%';
+  const days = ['Day 1','Day 1','Day 1','Day 1','Day 1','Day 1','Day 2','Day 2','Day 2','Day 2','Day 2','Day 2','Day 3','Day 3','Day 3','Day 3','Day 4','Day 4','Day 5'];
+  const maxDoneIdx = Math.max(...[...document.querySelectorAll('.step.done')].map(s=>parseInt(s.querySelector('.step-num').textContent)-1), 0);
+  document.getElementById('s-day').textContent = days[maxDoneIdx] || 'Day 1';
+}
+function resetAll(){
+  document.querySelectorAll('.step.done').forEach(s=>s.classList.remove('done'));
+  updateStats();
+}
+</script>

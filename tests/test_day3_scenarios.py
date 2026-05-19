@@ -7,7 +7,7 @@ if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 
 def run_day3_scenario_tests():
-    url_base = "http://127.0.0.1:8000"
+    url_base = "http://127.0.0.1:8001"
     
     print("=" * 60)
     print("🌾 AGRISHIELD DAY 3 MULTI-AGENT ACTION & SIMULATION RUNNER 🌾")

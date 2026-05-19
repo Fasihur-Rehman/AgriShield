@@ -27,11 +27,22 @@ if str(_SRC_DIR) not in sys.path:
 
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException, Query, UploadFile, File as FastAPIFile, Form
+from fastapi import FastAPI, HTTPException, Query, Request, UploadFile, File as FastAPIFile, Form
+from pydantic import BaseModel, Field
 
 from repositories import KnowledgeBaseRepository, ProviderRepository
 from embeddings.skill_matcher import get_model, precompute_provider_embeddings
+from matching_engine import format_match_trace, match_provider
+from pricing_engine import calculate_dynamic_pricing, detect_current_season
 from scoring_utils import compute_all_bayesian_ratings
+from database import init_db
+from scheduling_matrix import initialize_matrix, get_available_slots
+from routes.match import router as match_router
+from routes.book import router as book_router
+from routes.webhooks import router as webhook_router
+from routes.diagnose import router as diagnose_router
+from routes.enroute import router as enroute_router
+from geo_fallback import geo_fallback
 
 try:
     from agent_core import AgriShieldOrchestrator
@@ -181,6 +192,13 @@ app = FastAPI(
     version="1.0.0",
 )
 
+# Task 12: POST /api/match — provider matching
+# Task 13: POST /api/book  — booking + 5-action simulation engine
+app.include_router(match_router)
+app.include_router(book_router)
+app.include_router(webhook_router)
+app.include_router(diagnose_router)
+app.include_router(enroute_router)
 
 # ---------------------------------------------------------------------------
 # Startup Event — Task 7: pre-compute skill embeddings for all providers
@@ -193,46 +211,74 @@ async def startup_event():
     Order matters: model must be in memory before embeddings are computed.
 
     Startup sequence:
-      1. Force model load into RAM
-      2. Load providers from JSON
-      3. Compute Bayesian ratings (Task 8) -- fast, no deps
-      4. Compute skill embeddings (Task 7) -- slower, ~1.5s
-      5. Store enriched providers in app.state
+      1. Init SQLite tables (Task 11 stub, Task 13 expands)
+      2. Force sentence-transformer model load into RAM (Task 7)
+      3. Load providers from JSON
+      4. Compute Bayesian ratings (Task 8) -- fast, no deps
+      5. Compute skill embeddings (Task 7) -- slower, ~1.5s
+      6. Build availability matrix (Task 11) -- instant, numpy
+      7. Store enriched providers in app.state
 
     After this event:
       - app.state.providers is a list of plain dicts, each with:
         - 'rating_bayesian' (float) from Task 8
         - '_embedding' (torch.Tensor, shape 384) from Task 7
-      - app.state.rating_prior_mean is the global prior for live updates
-      - All route handlers can access app.state.providers directly.
+        - 'availability_matrix' (7x14 bool list) from providers.json
+      - app.state.availability_matrix: numpy (N, 7, 14) bool array (Task 11)
+      - app.state.rating_prior_mean: global prior for live updates
     """
-    # 1. Force model load into RAM (avoids cold-start latency on first request)
+    # 1. Init SQLite DB (creates bookings table if not exists)
+    init_db()
+
+    # 2. Force model load into RAM (avoids cold-start latency on first request)
     get_model()
 
-    # 2. Load providers from repository -- returns Pydantic model instances
+    # 3. Load providers from repository -- returns Pydantic model instances
     pydantic_providers = _provider_repo.load_all()
 
-    # 3. Convert to plain dicts (precompute_provider_embeddings expects dicts
+    # 4. Convert to plain dicts (precompute_provider_embeddings expects dicts
     #    with a "skills" key, not Pydantic objects)
     provider_dicts = [p.model_dump() for p in pydantic_providers]
 
-    # 4. -- TASK 8: Bayesian ratings ---------------------------------------
+    # 5. -- TASK 8: Bayesian ratings ----------------------------------------
     provider_dicts, prior_mean = compute_all_bayesian_ratings(provider_dicts)
     app.state.rating_prior_mean = prior_mean
     # -----------------------------------------------------------------------
 
-    # 5. -- TASK 7: Pre-compute embeddings ----------------------------------
+    # 6. -- TASK 7: Pre-compute embeddings -----------------------------------
     #     (~1.5 seconds for 50 providers; runs only once at startup)
     provider_dicts = precompute_provider_embeddings(provider_dicts)
     # -----------------------------------------------------------------------
 
-    # 6. Store enriched provider dicts in app state -- accessible in all routes
+    # 7. -- TASK 11: Build availability matrix -------------------------------
+    #     Instant — reads availability_matrix field already in providers.json
+    app.state.availability_matrix = initialize_matrix(provider_dicts)
+    # -----------------------------------------------------------------------
+
+    # 8. Store enriched provider dicts in app state -- accessible in all routes
     app.state.providers = provider_dicts
+
+    # 9. -- TASK 17: Store kb_repo and roman_urdu_dict for /api/agent/diagnose --
+    app.state.kb_repo = _kb_repo
+    import json as _json
+    _roman_path = Path(__file__).parent.parent / "data" / "roman_urdu_dict.json"
+    if _roman_path.exists():
+        app.state.roman_urdu_dict = _json.loads(_roman_path.read_text(encoding="utf-8"))
+    else:
+        app.state.roman_urdu_dict = {}
+    # ---------------------------------------------------------------------------
+
+    # 10. -- TASK 14: Load geo fallback cache --
+    geo_fallback.load()
+    app.state.geo_fallback = geo_fallback
+    app.state.trace_store = _trace_store
+    # ---------------------------------------------------------------------------
 
     print(
         f"[OK] AgriShield backend ready. "
         f"Bayesian ratings computed (prior={prior_mean:.3f}). "
-        f"Skill embeddings pre-computed for {len(provider_dicts)} providers."
+        f"Skill embeddings pre-computed for {len(provider_dicts)} providers. "
+        f"Availability matrix shape={app.state.availability_matrix.shape}."
     )
 
 
@@ -311,101 +357,259 @@ def get_knowledge_base():
     }
 
 
-@app.post("/api/agent/diagnose", tags=["Agent Orchestrator"])
-async def agent_diagnose(
-    image: Optional[UploadFile] = FastAPIFile(default=None),
-    voice: Optional[UploadFile] = FastAPIFile(default=None),
-    inputText: Optional[str] = Form(default=""),
-    budget: float = Form(default=1500.0),
-    latitude: float = Form(default=33.6844),
-    longitude: float = Form(default=72.9892),
+# ---------------------------------------------------------------------------
+# GET /api/providers/available — Task 11: Available Slot Filter
+# ---------------------------------------------------------------------------
+
+@app.get("/api/providers/available", tags=["Providers"])
+def get_available_providers(
+    lat: Optional[float] = Query(
+        default=None,
+        description="Farmer latitude. Required with `lon` for radius filter.",
+    ),
+    lon: Optional[float] = Query(
+        default=None,
+        description="Farmer longitude. Required with `lat` for radius filter.",
+    ),
+    radius_km: float = Query(
+        default=50.0, ge=1.0, le=500.0,
+        description="Search radius in km (default 50 km). Only used with lat+lon.",
+    ),
+    urgency: str = Query(
+        default="next_day",
+        description="'urgent' | 'next_day' | 'flexible'. Filters slot search window.",
+    ),
 ):
     """
-    Multimodal Cognitive Diagnosis and Matching Service.
-    Fuses uploaded crop leaf photos, voice recordings, and text inputs to run
-    the closed cognitive loop (Ingestion -> Reason -> Plan -> Geofenced alert -> Outcomes).
+    Returns providers that have at least one open slot in the availability matrix
+    within the next 7 days.
+
+    Task 11 endpoint — consumed by:
+    - Faseeh's Flutter map view (pins bookable doctors)
+    - SchedulingAgent (Samad) for cascade fallback
+
+    Optionally filtered by geographic radius (requires lat+lon).
     """
-    # 1. Image Classification Simulation
-    img_label = "Wheat Rust"
-    img_confidence = 0.68
-    if image is not None:
-        filename_lower = image.filename.lower()
-        if "smut" in filename_lower or "kala" in filename_lower:
-            img_label = "Wheat Loose Smut"
-        elif "curl" in filename_lower or "maror" in filename_lower:
-            img_label = "Cotton Leaf Curl Virus"
-        elif "blast" in filename_lower:
-            img_label = "Rice Blast"
+    from scheduling_matrix import find_next_slot as _find_slot
 
-    # 2. Transcription Simulation
-    user_text = inputText
-    if not user_text and voice is not None:
-        user_text = "gandum ke patay pe peela powder agaya hai sasta ilaaj batao"
+    valid_urgency = {"urgent", "next_day", "flexible"}
+    if urgency not in valid_urgency:
+        from fastapi import HTTPException
+        raise HTTPException(422, f"urgency must be one of {sorted(valid_urgency)}")
 
-    if not user_text and not image:
-        raise HTTPException(
-            status_code=400,
-            detail=" multimodality error: Please provide either a crop leaf image or voice/text symptoms."
-        )
-
-    # 3. Compile Neighbors
-    neighbors = [
-        {"name": "Zarai Farm G-13/1", "latitude": 33.6821, "longitude": 72.9870},
-        {"name": "Sajid Cereal Lands", "latitude": 33.6900, "longitude": 72.9920},
-        {"name": "Pindi Agriculture Hub", "latitude": 33.6000, "longitude": 72.8000}
-    ]
-
-    # 4. Orchestrate
-    res = _orchestrator.orchestrate(
-        image_label=img_label,
-        image_confidence=img_confidence,
-        voice_text=user_text,
-        budget=budget,
-        location={"latitude": latitude, "longitude": longitude},
-        neighboring_farms=neighbors
+    providers = request_app_state_providers = getattr(
+        __import__("fastapi").applications, "_current_app", None
     )
 
-    if not res.get("success", False):
-        return {
-            "success": False,
-            "clarification": res.get("clarification", "Bhai, kya paton par peela powder ban raha hai ya kala?")
-        }
+    # Load enriched providers from repository
+    all_providers = _provider_repo.load_all()
 
-    # Cache traces
-    trace_id = res["workplan"]["trace_id"]
-    _trace_store[trace_id] = res["traces"]
+    results = []
+    for p in all_providers:
+        # Optional radius filter
+        if lat is not None and lon is not None:
+            from geo_utils import haversine_km as _hav
+            dist = _hav(lat, lon, p.location.latitude, p.location.longitude)
+            if dist > radius_km:
+                continue
 
-    # Match database object to format returned to Flutter
-    matched_disease_name = res["outcomes"].get("disease_diagnosed", "Wheat Yellow Rust")
-    disease_obj = _kb_repo.get_by_model_label("Wheat___Yellow_Rust")
-    if matched_disease_name:
-        for d in _kb_repo.load_all():
-            if d.common_name and (d.common_name.lower() in matched_disease_name.lower() or matched_disease_name.lower() in d.common_name.lower()):
-                disease_obj = d
-                break
+        # Check if this provider has any open slot
+        try:
+            slot = _find_slot(p.provider_id, urgency, lat or 33.6844, lon or 72.9892)
+        except RuntimeError:
+            # Matrix not initialised (test env) — skip
+            slot = None
 
-    mapped_disease = map_disease_to_flutter(disease_obj)
+        if slot is not None:
+            provider_dict = map_provider_to_flutter(p)
+            provider_dict["next_available_slot"] = slot[3]   # time_str
+            provider_dict["next_available_date"] = slot[2]   # date_str
+            results.append(provider_dict)
 
-    # Return structured trace and outcomes
     return {
-        "success": True,
-        "confidence": 0.96,
-        "disease": mapped_disease,
-        "trace": {
-            "trace_id": trace_id,
-            "timestamp": res["workplan"]["timestamp"],
-            "objective": res["workplan"]["objective"],
-            "tasks": [
-                {"step": t["step"], "action": t["action"], "status": t["status"]}
-                for t in res["workplan"]["tasks"]
-            ],
-            "reasoningSteps": [
-                {"type": tr["type"], "content": tr["content"]}
-                for tr in res["traces"]
-                if tr["type"] in ["Observation", "Inference", "Decision"]
-            ]
-        }
+        "count": len(results),
+        "urgency": urgency,
+        "providers_with_slots": results,
     }
+
+
+# ---------------------------------------------------------------------------
+# POST /api/pricing/quote — Task 10: Dynamic Pricing Engine
+# ---------------------------------------------------------------------------
+
+class PricingQuoteRequest(BaseModel):
+    """Request body for the dynamic pricing quote endpoint."""
+
+    provider_id: str = Field(
+        ...,
+        description="Provider ID from ProviderRepository (e.g. 'prov-001').",
+    )
+    distance_km: float = Field(
+        ..., gt=0,
+        description="Haversine distance from farmer to provider in km.",
+    )
+    urgency_level: str = Field(
+        default="flexible",
+        description="'urgent' | 'next_day' | 'flexible'. Defaults to flexible.",
+    )
+    complexity_tier: str = Field(
+        default="basic",
+        description="'basic' | 'intermediate' | 'complex'. From DiagnosticAgent.",
+    )
+    current_season: str | None = Field(
+        default=None,
+        description="Override season. Auto-detected from system month if omitted.",
+    )
+    farmer_is_returning: bool = Field(
+        default=False,
+        description="True if farmer has a prior completed booking (PKR 150 discount).",
+    )
+    subsidy_flag: bool = Field(
+        default=False,
+        description="True if SafetyNetAgent activated full subsidy. Overrides to PKR 0.",
+    )
+    active_bookings: int = Field(
+        default=1, ge=0,
+        description="Current active bookings count — demand signal for surge.",
+    )
+    available_slots: int = Field(
+        default=5, ge=0,
+        description="Remaining open slots in availability matrix — supply signal.",
+    )
+
+
+@app.post("/api/pricing/quote", tags=["Pricing"])
+def api_pricing_quote(req: PricingQuoteRequest):
+    """
+    Return an itemised dynamic price quote for a farmer-to-provider booking.
+
+    This endpoint is the HTTP surface of Task 10's ``calculate_dynamic_pricing()``.
+    Called by:
+    - Samad's ``PricingAgent`` (Antigravity orchestrator)
+    - Faseeh's Flutter pricing card screen
+
+    **Formula:**
+    ``Final = visit_fee + travel (km x PKR15) + complexity_premium + surge - loyalty - subsidy``
+
+    **Safety net:** If ``subsidy_flag=True``, total is forced to PKR 0 and the
+    full pre-subsidy amount is shown as ``safety_net_subsidy`` for the NGO's records.
+
+    **ML proof:** Response includes ``rf_predicted_price`` and
+    ``rf_feature_importances`` from a Random Forest trained at server startup.
+    """
+    # Lookup provider from module-level repository (avoids re-reading JSON per request)
+    provider = _provider_repo.get_by_id(req.provider_id)
+    if provider is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Provider '{req.provider_id}' not found. "
+                   "Check /api/providers for valid IDs.",
+        )
+
+    # Validate enums early
+    valid_urgency    = {"urgent", "next_day", "flexible"}
+    valid_complexity = {"basic", "intermediate", "complex"}
+    if req.urgency_level not in valid_urgency:
+        raise HTTPException(422, f"urgency_level must be one of {sorted(valid_urgency)}")
+    if req.complexity_tier not in valid_complexity:
+        raise HTTPException(422, f"complexity_tier must be one of {sorted(valid_complexity)}")
+
+    season = req.current_season or detect_current_season()
+
+    receipt = calculate_dynamic_pricing(
+        provider            = provider,
+        distance_km         = req.distance_km,
+        urgency_level       = req.urgency_level,
+        complexity_tier     = req.complexity_tier,
+        current_season      = season,
+        farmer_is_returning = req.farmer_is_returning,
+        subsidy_flag        = req.subsidy_flag,
+        active_bookings     = req.active_bookings,
+        available_slots     = req.available_slots,
+    )
+
+    return {"status": "QUOTED", "receipt": receipt}
+
+
+# ---------------------------------------------------------------------------
+# POST /api/match — Task 9: Weighted Provider Matching
+# ---------------------------------------------------------------------------
+
+class MatchRequest(BaseModel):
+    """Request body for the provider matching endpoint."""
+
+    farmer_lat: float = Field(
+        ..., ge=-90, le=90,
+        description="Farmer GPS latitude in decimal degrees.",
+    )
+    farmer_lon: float = Field(
+        ..., ge=-180, le=180,
+        description="Farmer GPS longitude in decimal degrees.",
+    )
+    raw_text: str = Field(
+        ..., min_length=1,
+        description="Raw farmer input (Roman Urdu / Urdu / English).",
+    )
+    max_fee_pkr: int = Field(
+        default=999_999, ge=0,
+        description="Maximum consultation fee farmer can afford (PKR). 0 = free only.",
+    )
+    allowed_provider_types: list[str] = Field(
+        default=["commercial", "ngo", "philanthropist", "government"],
+        description="Provider types to include. Populated by SafetyNetAgent.",
+    )
+
+
+@app.post("/api/match", tags=["Matching"])
+async def api_match(req: MatchRequest, request: Request):
+    """
+    Run the weighted provider matching algorithm and return top-3 providers.
+
+    This endpoint is the HTTP surface of Task 9's ``match_provider()``.
+    It is called by:
+    - Samad's ``ProviderMatchAgent`` (via Antigravity orchestrator)
+    - Haseeb's Flutter app (provider match card screen)
+
+    The ``search_constraints`` dict is constructed from the request body,
+    mirroring what ``SafetyNetAgent`` would produce for the same budget.
+
+    **Response includes:**
+    - `top_providers`: ranked list of up to 3 providers with score breakdowns
+    - `urdu_reasoning`: 2-sentence Urdu explanation for rank-1 (via Gemini)
+    - `trace`: Antigravity pipeline trace entry for the Agent's Mind drawer
+    - `text_confidence`: confidence that farmer's text was understood
+
+    **Fallback:** If no providers pass filters within 50 km, returns
+    `status: FALLBACK` with `fallback_route: remote_agronomist_core`.
+    """
+    # Validate provider types early (before the async engine call)
+    valid_types = {"commercial", "ngo", "philanthropist", "government"}
+    invalid = set(req.allowed_provider_types) - valid_types
+    if invalid:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Invalid provider type(s): {sorted(invalid)}. "
+                   f"Must be one of: {sorted(valid_types)}.",
+        )
+
+    search_constraints = {
+        "allowed_provider_types": req.allowed_provider_types,
+        "max_fee_pkr":            req.max_fee_pkr,
+        "subsidy_flag":           "FULL_SUBSIDY" if req.max_fee_pkr == 0 else "NONE",
+        "fallback_route":         "remote_agronomist_core",
+    }
+
+    result = await match_provider(
+        farmer_lat=         req.farmer_lat,
+        farmer_lon=         req.farmer_lon,
+        farmer_raw_text=    req.raw_text,
+        search_constraints= search_constraints,
+        providers=          request.app.state.providers,
+    )
+
+    # Attach a clean formatted trace entry for the Agent's Mind drawer
+    result["trace"] = format_match_trace(result)
+    return result
 
 
 @app.get("/api/agent/logs/{trace_id}", tags=["Agent Orchestrator"])

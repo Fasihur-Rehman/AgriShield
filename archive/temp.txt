@@ -1,0 +1,699 @@
+================================================================================
+FILE: Winning_Plan_Full_Detail.md
+================================================================================
+
+# WINNING STRATEGY: AGRI-AGENT (AISeekho 2026 Hackathon)
+
+## Project Title: AgriShield - Agentic Crop Disease Response System
+
+## Challenge Choice: Challenge 2 (AI Service Orchestrator) fused with Challenge 1 logic.
+
+### 5-DAY HYPER-GROWTH PLAN (DETAILED EXECUTION)
+
+#### DAY 1: Data Architecture & Infrastructure (The Foundation)
+
+- **Morning (9 AM - 1 PM): Data Acquisition & Mock Setup**
+  - **Source Data:** Download the [PlantVillage Dataset](https://huggingface.co/datasets/mohanty/PlantVillage) focusing on Rice, Cotton, and Wheat.
+  - **Tool:** Use Python to script a mock database `knowledge_base.json`. Each entry should map a `disease_id` to `symptoms_urdu`, `causes`, `treatments`, and `urgency_level`.
+  - **Provider Data:** Create `providers.json` with 50 mock entries of "Agri-Doctors" and "Philanthropists" in regions like Multan, Sargodha, and G-10 Islamabad. Include `specialization`, `rating`, `gps`, and `fees` (0 for philanthropists).
+- **Afternoon (2 PM - 6 PM): Backend & Antigravity Core**
+  - **Backend:** Initialize a Node.js/FastAPI server to host the JSON databases.
+  - **Antigravity Config:** Set up the system prompt to define the Agent's "Thinking Profile": _"You are an Agri-Response Agent. Use local knowledge, prioritize emergency cases, and always provide a reasoning trace."_
+- **Evening (8 PM - 11 PM): First Code**
+  - Write the `predict` endpoint that takes an image and returns a class (mock it with a random forest or a lightweight TFLite model on Day 2).
+
+#### DAY 2: Vision Integration & Language Extraction (The Thinking)
+
+- **Morning (9 AM - 1 PM): Vision Integration**
+  - **Integration:** Use [TensorFlow Lite](https://www.tensorflow.org/lite) or a pre-trained [PlantVillage Model](https://tfhub.dev/google/collections/plant_village/1) to classify disease from leaf photos.
+  - **Feature:** Implement "Multimodal Reasoning." If the image is blurry, the agent asks: _"The photo is unclear. Does the leaf have yellow spots like rust or brown patches like blight?"_
+- **Afternoon (2 PM - 6 PM): Roman Urdu NLP**
+  - **Logic:** Implement a regex or LLM-based parser for Urdu/Roman Urdu.
+  - **Example:** "Kapas pe keera hai" -> `crop: cotton`, `issue: pest`.
+  - **Benchmarking (IC Requirement):** Create a "Reasoning Trace" function that prints: `Observation -> Inference -> Decision`.
+- **Benchmark:** "Agentic Reasoning" (20%) - Demonstrate the agent rejecting a "Tomato" diagnosis for a "Wheat" leaf.
+
+#### DAY 3: Matching Logic & Simulation Engine (The Action)
+
+- **Morning (9 AM - 1 PM): Advanced Provider Matching**
+  - **Algorithm:** Write the `match_provider` function. Use a weighted score: `Score = (0.5 * inverted_distance) + (0.3 * rating) + (0.2 * specialization_match)`.
+  - **Constraint Check:** If `user_budget == 0`, filter for `provider_type: philanthropist`.
+- **Afternoon (2 PM - 6 PM): Action Simulation (CRITICAL)**
+  - **Simulation:** Build a `SimulationTrigger`. When a disease is confirmed, it:
+    1.  `POST /api/sms/provider`: Mock-sends patient details to the doctor.
+    2.  `POST /api/alerts/community`: Simulates notifying 5 nearest farmers of a "Blight Outbreak."
+    3.  `UPDATE /api/farm/status`: Changes farm state from "Healthy" to "Warning."
+- **Benchmark:** "Action Simulation & Outcome" (15%) - Show the "Community Spread" map updating.
+
+#### DAY 4: Mobile App & UX Polish (The UI)
+
+- **Morning (9 AM - 1 PM): Flutter/React Native Developement**
+  - **UI:** Build the "Capture Image" screen, "Agent Chat" screen, and the "Prescription" view.
+  - **Urdu Support:** Add RTL (Right-to-Left) support for Urdu text.
+- **Afternoon (2 PM - 6 PM): Judge-Centric Features**
+  - **The "Trace Drawer":** Add a side-panel in the app called "Agent's Mind" that displays the Antigravity thinking logs (Workplan, Tasks).
+  - **Failure Recovery:** Simulate a "Doctor Declined" scenario where the Agent automatically re-routes to the next best match.
+- **Benchmark:** "Innovation & UX" (10%) - The "Agent's Mind" feature will be unique.
+
+#### DAY 5: Final Submission Materials (The Win)
+
+- **Morning (9 AM - 1 PM): Demo Recording**
+  - **Script:** 0:00-0:30 (Problem/Agri Context), 0:30-1:30 (App Demo + Image Upload), 1:30-2:30 (Antigravity Trace & Re-routing), 2:30-3:00 (State Change & Simulation Result).
+- **Afternoon (2 PM - 5 PM): Documentation**
+  - Finalize `README.md` using the "Shared Submission Checklist" from the hackathon doc. Include the "Cost per operation" (e.g., LLM tokens vs. locally-run vision model).
+- **Deadline:** Submit form before 20th May 2026.
+
+---
+
+### HOW TO SCALE (FOR THE INTERVIEW)
+
+- **10x Scale:** Mention using Edge AI (on-device TFLite) to handle 10,000 farmers without server cost.
+- **100x Scale:** Mention Federated Learning to improve disease detection across different climate zones in Pakistan.
+
+
+================================================================================
+FILE: Winning_Plan_AgriShield.md
+================================================================================
+
+# WINNING STRATEGY: AGRI-AGENT (AISeekho 2026 Hackathon)
+
+## Project Title: AgriShield - Agentic Crop Disease Response System
+
+## Challenge Choice: Challenge 2 (AI Service Orchestrator) fused with Challenge 1 logic.
+
+### 5-DAY HYPER-GROWTH PLAN
+
+#### DAY 1: Foundation & Data Scaffolding (The "Brain" Setup)
+
+- **Goal:** Setup backend, mock data, and Antigravity core logic.
+- **Tasks:**
+  1.  **Environment Setup:** Initialize Flutter/React Native project and Node.js/Python backend.
+  2.  **Mock Dataset Creation:** Create a `providers.json` (Agri-doctors, philanthropists, pesticide shops) with GPS coords, Urdu/English names, and ratings.
+  3.  **Disease Knowledge Base:** Create a structured JSON for 5-10 local diseases (Wheat Rust, Cotton Leaf Curl) with treatments.
+  4.  **Antigravity Flow Design:** Define the initial system prompt: "You are a crisis-aware Agri-Agent. You take multimodal input and prioritize farmer welfare over cost."
+- **Benchmark:** "Problem Understanding & Decision Quality" initial logic locked.
+
+#### DAY 2: Multimodal Input & Agentic Reasoning (The "Thinking" Phase)
+
+- **Goal:** Connect the Mobile App to the AI Agent.
+- **Tasks:** 2. **Multilingual NLP:** Implement Roman Urdu to English intent extraction (e.g., "Kira lag gaya hai" -> "Pest Detected"). 4. **Antigravity Reasoning Traces:** Write the logic where the agent decides: "Disease is contagious -> Action: Alert 5 nearest farms + Book Doctor." 5. **Agent Logs:** Ensure every decision prints a "Task Plan" and "Reasoning Step" to satisfy the evaluation criteria (20%).
+- **Benchmark:** "Agentic Reasoning & Workflow" (20% weight) demonstration ready.
+
+#### DAY 3: Action Simulation & Service Matching (The "Doing" Phase)
+
+- **Goal:** Build the "Booking" and "Outcome" engine.
+- **Tasks:**
+  1.  **Provider Matching Algorithm:** Weighted ranking (Distance 40%, Rating 30%, Urgency Match 30%).
+  2.  **Simulation Engine:** Create mock API triggers that "send" worker notifications, "book" doctor slots, and "generate" digital prescriptions.
+  3.  **State Management:** Show before/after states (Farm status: "Infected" -> "Treatment Pending" -> "Recovered").
+- **Benchmark:** "Action Simulation & Outcome" (15% weight) fully functional.
+
+#### DAY 4: Polish, UI/UX & Mobile Completion (The "Beauty" Phase)
+
+- **Goal:** Finalize the Mobile App and ensure rock-solid stability.
+- **Tasks:**
+  1.  **UX Overhaul:** High-contrast buttons for farmers, Urdu localization in UI.
+  2.  **Trace Visualization:** Build a secret "Judge's View" in the app that shows the Antigravity thinking process in real-time.
+  3.  **Stress Testing:** Simulate API failures and show the agent "falling back" to a secondary doctor.
+- **Benchmark:** "Technical Implementation & Innovation/UX" (20% weight) finalized.
+
+#### DAY 5: Documentation & Demo Video (The "Winning" Submission)
+
+- **Goal:** Record the winning video and write the README.
+- **Tasks:**
+  1.  **Demo Video (3-5 mins):** Follow script: Problem -> User Input -> Agent Trace -> Simulated Outcome -> Comparison with baseline.
+  2.  **README:** Architecture diagram, Antigravity role definition, and "How to Scale to 1M Farmers" section.
+  3.  **Final Polish:** Check all submission checklist items from the hackathon doc.
+- **Benchmark:** "Shared Submission Checklist" 100% compliant.
+
+---
+
+### CORE "WINNING" FEATURES TO IMPLEMENT:
+
+1.  **The "Safety Net" Agent:** If a farmer has 0 budget, the agent automatically searches for "Philanthropist" doctors instead of commercial ones.
+2.  **The "Spread Prevention" Agent:** When one farmer reports a disease, the agent simulates alerts to neighboring map coordinates.
+3.  **Traceability:** Every action must have an Antigravity log entry: _"Refining search: User budget is PKR 0. Switching to Philanthropy API."_
+
+---
+
+### SYSTEM ARCHITECTURE OVERVIEW:
+
+- **Mobile (Client):** Flutter (Camera + Chat)
+- **Engine (Brain):** Google Antigravity (Reasoning, Task Planning)
+- **Data (Knowledge):** Mock JSON / Firebase (Diseases + Doctors)
+- **Integration:** Simulation Triggers (Mock SMS/WhatsApp/Calendar)
+
+
+================================================================================
+FILE: scaffold_data.py
+================================================================================
+
+import json
+import random
+
+# 1. Generate knowledge_base.json
+knowledge_base = [
+    {
+        "disease_id": "dis-001",
+        "disease_name": "Wheat Yellow Rust",
+        "symptoms_urdu": "گندم کے پتوں پر پیلے رنگ کا پاؤڈر یا دھبے بن جانا۔",
+        "symptoms_roman_urdu": "gandum ke paton pe peela powder ya peele dhabe ban jana",
+        "symptoms_english": "Yellow stripe-like pustules or powder appearing on wheat leaves.",
+        "causes": "Fungal pathogen Puccinia striiformis under cool, humid weather.",
+        "treatments": [
+            "Spray Tebuconazole 250 EC at 200 ml per acre.",
+            "Use disease-resistant seed varieties such as Faisalabad-08 or Galaxy-13.",
+            "Avoid excessive nitrogen fertilization."
+        ],
+        "urgency_level": "High",
+        "contagion_rate": "High"
+    },
+    {
+        "disease_id": "dis-002",
+        "disease_name": "Cotton Leaf Curl Virus (CLCuV)",
+        "symptoms_urdu": "کپاس کے پتوں کا اوپر کی طرف مڑ جانا اور رگوں کا موٹا ہو جانا۔",
+        "symptoms_roman_urdu": "kapas ke patay uper ki taraf mur jana aur ragen moti ho jana",
+        "symptoms_english": "Upward curling of leaves, thickening of leaf veins, and enations on the underside.",
+        "causes": "Begomovirus transmitted by the silverfly/whitefly (Bemisia tabaci).",
+        "treatments": [
+            "Spray Diafenthiuron at 200 ml per acre to control whiteflies.",
+            "Eradicate host weeds (e.g. Peeli Booti) around the field boundary.",
+            "Apply potassium-rich fertilizers to enhance crop immunity."
+        ],
+        "urgency_level": "High",
+        "contagion_rate": "High"
+    },
+    {
+        "disease_id": "dis-003",
+        "disease_name": "Rice Blast",
+        "symptoms_urdu": "چاول کے پتوں اور تنوں پر آنکھ کی شکل کے بھورے دھبے بننا۔",
+        "symptoms_roman_urdu": "chawal ke paton aur tanon par aankh ki shakal ke bhure dhabe banna",
+        "symptoms_english": "Diamond or eye-shaped lesions with grey centers and brown borders on leaves and nodes.",
+        "causes": "Fungus Magnaporthe oryzae thriving in warm, damp environments.",
+        "treatments": [
+            "Apply Tricyclazole 75 WP at 120 grams per acre.",
+            "Ensure proper water management; do not let the soil dry out excessively.",
+            "Burn infected crop residue after harvest to prevent spore hibernation."
+        ],
+        "urgency_level": "High",
+        "contagion_rate": "High"
+    },
+    {
+        "disease_id": "dis-004",
+        "disease_name": "Wheat Loose Smut",
+        "symptoms_urdu": "گندم کے سٹوں کا کالا پاؤڈر بن کر اڑ جانا۔",
+        "symptoms_roman_urdu": "gandum ke sitton ka kala powder ban kar ur jana",
+        "symptoms_english": "Spikes turn into a dark, black olive-green powdery mass of spores instead of grain.",
+        "causes": "Ustilago tritici fungus infecting seeds internally.",
+        "treatments": [
+            "Treat seeds with Carboxin + Thiram (Vitavax) at 2.5g per kg before sowing.",
+            "Manually remove and bury infected ears in plastic bags before spores disperse.",
+            "Use certified smut-free seed stocks."
+        ],
+        "urgency_level": "Medium",
+        "contagion_rate": "Medium"
+    },
+    {
+        "disease_id": "dis-005",
+        "disease_name": "Cotton Aphids infestation",
+        "symptoms_urdu": "پتوں کی نچلی سطح پر چھوٹے ہرے کیڑے اور چمکدار لیسدار مادہ ہونا۔",
+        "symptoms_roman_urdu": "paton ki nichli satah par chote hare keere aur lachakdar lesdar mada hona",
+        "symptoms_english": "Clusters of tiny green/black insects on undersides of leaves, accompanied by sticky honeydew.",
+        "causes": "Aphis gossypii population explosion in warm, dry weather.",
+        "treatments": [
+            "Spray Imidacloprid at 100 ml per acre.",
+            "Conserve natural predators like ladybird beetles and lacewings.",
+            "Sprinkle water under high pressure to physically dislodge aphids."
+        ],
+        "urgency_level": "Medium",
+        "contagion_rate": "Medium"
+    },
+    {
+        "disease_id": "dis-006",
+        "disease_name": "Potato Late Blight",
+        "symptoms_urdu": "آلو کے پتوں پر کالے اور گیلے دھبے اور نیچے سفید جالا بننا۔",
+        "symptoms_roman_urdu": "aloo ke paton par kale aur geele dhabe aur neeche safed jala banna",
+        "symptoms_english": "Dark, water-soaked lesions on leaves and stems, with white fuzzy mold growing beneath.",
+        "causes": "Oomycete pathogen Phytophthora infestans during cold, foggy, and wet conditions.",
+        "treatments": [
+            "Spray Metalaxyl + Mancozeb (Ridomil Gold) at 250g per acre.",
+            "Ensure excellent field drainage and avoid overhead sprinkler irrigation.",
+            "Harvest only mature, healthy tubers and store in well-ventilated dry cold storage."
+        ],
+        "urgency_level": "High",
+        "contagion_rate": "High"
+    }
+]
+
+# Write knowledge base
+with open("knowledge_base.json", "w", encoding="utf-8") as f:
+    json.dump(knowledge_base, f, indent=2, ensure_ascii=False)
+
+# 2. Generate providers.json (50 entries spread around G-13 Islamabad, Multan, and Sargodha)
+regions = {
+    "Islamabad": {"lat": 33.6844, "lon": 72.9892},
+    "Multan": {"lat": 30.1575, "lon": 71.5249},
+    "Sargodha": {"lat": 32.0740, "lon": 72.6861}
+}
+
+first_names = ["Tariq", "Sajid", "Muhammad", "Ali", "Ahmad", "Kamran", "Zafar", "Yasir", "Farhan", "Nabeel", "Bilal", "Usman", "Shakeel", "Rashid", "Haroon"]
+last_names = ["Mahmood", "Khan", "Iqbal", "Raza", "Bhatti", "Cheema", "Jatoi", "Gill", "Malik", "Awan", "Chaudhry", "Abbasi", "Qureshi"]
+skills_pool = [
+    "Wheat Disease Diagnostic", "Cereal Rust Specialization", "Cotton Pest Control",
+    "Soil Nutrition Assessment", "Rice Blast Treatment", "Vegetable Pathology",
+    "Foliar Fungicide Application", "Whitefly Management", "Organic Crop Advisory"
+]
+
+providers = []
+for i in range(1, 51):
+    p_type = "philanthropist" if i % 4 == 0 else "commercial"
+    region_name = random.choice(list(regions.keys()))
+    base_loc = regions[region_name]
+    
+    # Add random offset within ~5-10km
+    lat = base_loc["lat"] + random.uniform(-0.08, 0.08)
+    lon = base_loc["lon"] + random.uniform(-0.08, 0.08)
+    
+    name = f"Dr. {random.choice(first_names)} {random.choice(last_names)}"
+    if p_type == "philanthropist":
+        fee = 0
+    else:
+        fee = random.choice([500, 800, 1000, 1200, 1500, 2000])
+        
+    skills = random.sample(skills_pool, k=random.randint(2, 4))
+    
+    providers.append({
+        "provider_id": f"prov-{i:03d}",
+        "name": name,
+        "role": "Crop Doctor" if p_type == "commercial" else "NGO Volunteer Consultant",
+        "rating": round(random.uniform(4.0, 5.0), 1),
+        "review_recency_days": random.randint(1, 30),
+        "reliability_score": round(random.uniform(0.85, 1.0), 2),
+        "cancellation_rate": round(random.uniform(0.0, 0.08), 2),
+        "skills": skills,
+        "location": {"latitude": round(lat, 5), "longitude": round(lon, 5)},
+        "standard_fee": fee,
+        "provider_type": p_type,
+        "capacity": random.randint(3, 8),
+        "active_workload": random.randint(0, 3)
+    })
+
+# Write providers
+with open("providers.json", "w", encoding="utf-8") as f:
+    json.dump(providers, f, indent=2, ensure_ascii=False)
+
+print("Scaffolded knowledge_base.json and providers.json successfully!")
+
+
+================================================================================
+FILE: Info/New Text Document.txt
+================================================================================
+
+#AISeekho 2026 - Challenge Selection
+Thank you for Registring for the #AISeekho 2026 Google Antigravity Hackathon
+
+KINDLY READ THROUGH THE CHALLENGES ON THE NEXT PAGES AND MAKE YOUR SELECTION AT THE END. PLEASE MAKE SURE TO READ THROUGHLY AS ONCE A SELECTION IS MADE AND SUBMITTED, IT CANNOT BE CHANGED
+
+To reiterate the judging criteria is as follows:
+Submissions will be judged on prototype quality, Google Antigravity integration, Agentic reasoning, technical implementation, innovation, and relevance.
+
+Judges will assess how clearly the solution demonstrates planning, decision-making, tool/API use, action simulation, and visible outcomes through the prototype, demo video, documentation, and agent traces/logs.
+
+
+Google Antigravity Integration: 25%
+Agentic Reasoning & Workflow: 20%
+Problem Understanding & Decision Quality: 20%
+Action Simulation & Outcome: 15%
+Technical Implementation: 10%
+Innovation, UX & Demo Clarity: 10%
+
+Challenge Selection Deadline: 15th May 2026
+Challenge Submission Deadline: 20th May 2026 (Separate Form Will be Shared)
+abdul.samad538541@gmail.com Switch account
+ 
+* Indicates required question
+Email
+*
+Page 1 of 7
+Never submit passwords through Google Forms.
+This content is neither created nor endorsed by Google. - Contact form owner - Terms of Service - Privacy Policy
+Does this form look suspicious? Report  
+
+
+#AISeekho 2026 - Challenge Selection
+abdul.samad538541@gmail.com Switch account
+ 
+Challenge 1: Autonomous Content-to-Action Agent (Insight → Action System)
+CHALLENGE OVERVIEW
+
+Organizations are flooded with reports, dashboards, news, policy updates, spreadsheets, customer feedback, and operational signals. Most AI systems stop at summarization. This challenge requires teams to build an agentic system that understands multi-source content, extracts meaningful insights, resolves conflicting evidence, decides what should be done, executes simulated action chains, and shows measurable outcome changes.
+
+PROBLEM STATEMENT
+
+Ingest multiple content sources at the same time, including unstructured, semi-structured, and structured inputs.
+Extract meaningful insights, trends, risks, contradictions, and opportunities.
+Analyze implications under real-world constraints such as cost, time, resources, urgency, and API limits.
+Generate and prioritize 3-5 interconnected actions instead of a single action.
+Simulate execution of the action chain with visible state changes after every step.
+Recover from partial failures, conflicting evidence, or missing data through fallback or clarification actions.
+MANDATORY REQUIREMENT: GOOGLE ANTIGRAVITY
+
+Use Google Antigravity as the core platform for agent orchestration, reasoning, planning, tool/API integration, and action execution.
+Use Antigravity logs to show the workplan, task plan, decision trace, tool calls, action execution, and recovery steps.
+External LLMs, APIs, databases, dashboards, and visualization tools are allowed, but Antigravity must remain central to the system logic.
+SYSTEM REQUIREMENTS
+
+Advanced content understanding: Process at least five input items across multiple types: PDF/report, website/article, CSV/JSON, table/dashboard, and mock real-time feed.
+Temporal analysis: Detect how key signals change over time, such as sales decline, inventory shortage, complaint spike, price change, or public sentiment shift.
+Contradiction detection: Identify conflicting claims across sources, score source credibility and recency, and propose resolution actions.
+Noise filtering: Separate real signals from irrelevant, duplicate, spam-like, stale, or low-credibility content.
+Insight resolution: When data conflicts, explain the conflict and generate an investigation path instead of forcing a false conclusion.
+Multi-step action chain: Each scenario must trigger 3-5 connected actions, such as diagnose cause -> notify stakeholder -> update system -> launch mitigation -> schedule follow-up monitoring.
+Constraint-based decision-making: Attach budget, time, resource, urgency, and rate-limit constraints to actions. The system must choose feasible actions and reject/modify infeasible ones.
+Failure recovery and rollback: Show what happens if one action fails, such as API failure, invalid data, notification failure, or rejected update. Recover, retry, or roll back state.
+Outcome visualization: Show before vs after state, action logs, cost/latency metrics, and projected impact.
+EXAMPLE SCENARIO
+
+Input: Five sources indicate a possible inventory shortage: warehouse spreadsheet, supplier email, sales dashboard, customer complaints, and news about transport delays. One source says stock is sufficient while another says stock will run out in two days.
+
+Insight: Demand is rising while supplier reliability is falling; one source is stale and contradicts newer data.
+Resolution logic: Check timestamp, credibility, and affected SKUs; mark the older warehouse sheet as stale.
+Action chain: 1) validate stock, 2) notify procurement, 3) simulate emergency order, 4) update customer delivery estimates, 5) schedule 24-hour monitoring.
+Constraints: Emergency order budget limit PKR equivalent, supplier lead-time limit, and notification deadline.
+Outcome: Dashboard shows reduced stockout risk, updated supplier status, customer notification draft, and cost/latency summary.
+RECOMMENDED STRESS-TEST SCENARIOS
+
+Same metric appears in three sources with conflicting values.
+Recommended action violates budget or deadline constraints.
+One action in the chain fails and must be retried, replaced, or rolled back.
+A low-credibility source creates a false signal that the system must down-rank.
+One action creates a side effect in another business area, requiring what-if analysis.
+DELIVERABLES
+
+Working prototype with a mobile app as mandatory and web app as optional.
+Demo video of 3-5 minutes showing input -> insight -> contradiction or constraint handling -> action chain -> simulation -> outcome.
+Antigravity agent trace/logs showing workplan, task plan, reasoning steps, tool calls, decisions, failures, and recovery.
+README with architecture, data sources, tools/APIs, Antigravity role, assumptions, constraints, cost/latency analysis, baseline comparison, and limitations.
+EVALUATION CRITERIA
+
+Antigravity integration 20%
+Agentic reasoning and workflow 20%
+Insight quality and contradiction handling 20%
+Action chain and outcome simulation 15%
+Robustness, scalability, cost and latency 15%
+Innovation and UX 10%
+Page 2 of 7
+Never submit passwords through Google Forms.
+This content is neither created nor endorsed by Google. - Contact form owner - Terms of Service - Privacy Policy
+Does this form look suspicious? Report
+
+Google Forms  
+
+#AISeekho 2026 - Challenge Selection
+abdul.samad538541@gmail.com Switch account
+ 
+Challenge 2: AI Service Orchestrator for Informal Economy
+CHALLENGE OVERVIEW
+
+Informal service economy includes plumbers, electricians, tutors, beauticians, drivers, mechanics, AC technicians, home service providers, and small local professionals. Service discovery often happens through WhatsApp, phone calls, referrals, and informal networks, causing missed opportunities, poor matching, unpredictable pricing, weak follow-up, and limited trust. This challenge requires an agentic system that automates the end-to-end service lifecycle from natural-language request to matching, scheduling, pricing, booking, follow-up, quality feedback, and dispute handling.
+
+PROBLEM STATEMENT
+
+Understand multilingual service requests (for example Urdu, Roman Urdu, English, and mixed/code-switched language).
+Extract service type, location, urgency, preferred time, constraints, and user preferences.
+Discover providers using mock data, Google Maps/Places, or other APIs.
+Rank providers using a multi-factor matching algorithm rather than distance alone.
+Generate dynamic price quotes with transparent breakdowns.
+Simulate booking, confirmation, reminders, service progress, feedback, reputation updates, and dispute resolution.
+MANDATORY REQUIREMENT: GOOGLE ANTIGRAVITY
+
+Use Google Antigravity as the main orchestrator for intent understanding, matching, scheduling, pricing, booking, follow-up, and service-quality workflows.
+Show Antigravity reasoning traces for provider selection, price estimation, scheduling conflicts, confirmation actions, and dispute escalation. External LLMs, Maps/Places APIs, spreadsheets, mock datasets, and messaging APIs may be used, but Antigravity must control the agentic workflow.
+SYSTEM REQUIREMENTS
+
+Multilingual and noisy input handling: Handle Urdu, Roman Urdu, English, misspellings, slang, and code-switching such as "Mujhe kal morning main AC service chahiye". Provide confidence score and confirmation questions when confidence is low.
+Advanced provider matching: Use at least six factors: distance/travel time, availability, rating, review recency, reliability/on-time score, skill specialization, price, capacity, cancellation rate, user preference, and risk score.
+Skill and job complexity classification: Classify job complexity as basic, intermediate, or complex and match to provider specialization, experience, tools, or certifications.
+Scheduling intelligence: Prevent double booking, include travel-time buffers, suggest alternate slots, manage waitlists, and reschedule automatically if a provider cancels.
+Dynamic pricing: Calculate price using demand, urgency, distance, service complexity, provider rate, loyalty discount, and surge conditions. Show breakdown and fairness to both user and provider.
+Booking simulation: Simulate booking confirmation, provider assignment, calendar update, SMS/WhatsApp notification, receipt, and database/spreadsheet update.
+Service-quality loop: Simulate en-route update, service completion checklist, photo/video evidence placeholder, customer feedback, rating adjustment, and future matching impact.
+Dispute and escalation workflow: Handle no-show, cancellation, quality complaint, price disagreement, overrun, refund, compensation, blacklist, or human escalation simulation.
+Provider-side optimization: Show provider workload balancing, fair earning opportunity, demand forecasting, or recommended time slots for provider utilization.
+Robustness and fallback: Handle no provider available, low-confidence language parsing, Maps/API failure, payment confirmation failure, and user preference conflicts.
+EXAMPLE SCENARIO
+
+User input: "AC bilkul kaam nahi kar raha, kal subah G-13 mein technician chahiye, budget zyada nahi hai."
+Understanding: Service = AC repair; issue severity = high; location = G-13; time = tomorrow morning; price sensitivity = high.
+Matching: Ranks providers using travel time, availability, AC specialization, on-time score, review sentiment, rate, cancellation risk, and capacity.
+Decision: Recommends Provider A despite Provider B being closer because Provider A has higher reliability and specialized AC repair reviews.
+Pricing: Generates quote with visit fee, distance cost, urgency adjustment, and budget-sensitive alternative.
+Simulation: Books 10:00 AM slot, sends confirmation, updates booking sheet, schedules reminder, simulates provider en-route update, collects feedback, and updates reputation score.
+RECOMMENDED STRESS-TEST SCENARIOS
+
+No suitable provider is available in the requested time window.
+A provider cancels after confirmation and the system must reschedule.
+User input is misspelled, mixed-language, or ambiguous.
+Two users request the same provider at overlapping times.
+Customer disputes price or quality after service completion. Provider has high rating but recent negative reviews and high cancellation rate.
+DELIVERABLES
+
+Working prototype with a mobile app as mandatory and web app as optional.
+Demo video of 3-5 minutes showing user request -> intent extraction -> provider ranking -> pricing -> booking -> follow-up -> feedback/dispute workflow.
+Antigravity agent trace/logs showing language parsing confidence, provider ranking rationale, scheduling decisions, price logic, action execution, and fallback behavior.
+README with architecture, provider dataset schema, matching factors, Antigravity workflow, APIs/tools, assumptions, cost/latency analysis, baseline comparison, privacy note, and limitations.
+EVALUATION CRITERIA
+
+Antigravity integration 20%
+Matching and decision quality 25%
+Multilingual robustness and edge cases 15%
+Scheduling, pricing and service workflow 15%
+Dispute handling, reliability and scalability 15%
+Innovation and UX 10%
+Page 3 of 7
+Never submit passwords through Google Forms.
+This content is neither created nor endorsed by Google. - Contact form owner - Terms of Service - Privacy Policy
+Does this form look suspicious? Report
+
+Google Forms   
+
+
+#AISeekho 2026 - Challenge Selection
+abdul.samad538541@gmail.com Switch account
+ 
+Challenge 3: Crisis Intelligence & Response Orchestrator (CIRO)
+CHALLENGE OVERVIEW 
+
+Cities frequently face localized crises such as urban flooding, heatwaves, road blockages, accidents, infrastructure failures, public disorder, disease spikes, and power outages. Signals may exist across social media, traffic maps, weather alerts, citizen complaints, emergency calls, sensors, and field reports, but response systems are often fragmented and reactive. This challenge requires an agentic system that fuses signals, detects emerging crises, predicts severity, allocates resources, coordinates stakeholders, simulates response actions, and recovers from false alarms or missed detections.
+
+PROBLEM STATEMENT
+
+Ingest and fuse at least three signal sources, such as social posts, weather, traffic, emergency calls, mock sensors, field reports, and historical data.
+Detect and classify crisis type, location, severity, confidence, affected population, expected duration, and likely evolution.
+Prioritize and allocate constrained response resources across one or more simultaneous crises.
+Simulate coordinated actions such as traffic rerouting, emergency dispatch, hospital preparation, utility escalation, and public alerts.
+Predict outcomes, side effects, and unintended consequences for each response action. Handle false positives, false negatives, and conflicting signals through verification and escalation logic.
+MANDATORY REQUIREMENT: GOOGLE ANTIGRAVITY
+
+Use Google Antigravity to orchestrate multi-agent crisis detection, signal fusion, severity analysis, resource allocation, stakeholder communication, and action simulation.
+Show Antigravity traces for signal interpretation, confidence scoring, priority ranking, resource trade-offs, action execution, and recovery from false or conflicting signals. 
+External APIs and mock streams are allowed, but Antigravity must coordinate planning and execution.
+ENHANCED SYSTEM REQUIREMENTS
+
+Multi-signal fusion: Use at least three sources: social media/citizen posts, weather, maps/traffic, emergency call frequency, mock sensors, public transport, or historical vulnerability maps.
+Source credibility and misinformation handling: Score source credibility, geolocation confidence, urgency language, mention velocity, and contradiction level. Flag low-confidence or suspicious signals.
+Crisis classification: Classify type such as flood, heatwave, accident, infrastructure, power outage, protest, or disease cluster; include severity level and confidence score.
+Severity and evolution prediction: Estimate affected radius, population, duration, peak impact time, spread risk, and uncertainty range.
+Resource allocation optimization: Model constrained resources such as ambulances, police units, rescue teams, shelters, generators, water tankers, field teams, or drones. Allocate based on impact, urgency, travel time, and resource availability.
+Multi-crisis coordination: Handle at least two simultaneous incidents and show trade-offs in prioritization and resource assignment.
+Impact simulation: For each action, show before state, response action, expected after state, response time improvement, congestion impact, resource cost, and possible side effects.
+Stakeholder notification: Generate tailored messages for the public, emergency services, hospitals, utility companies, transport authority, and media/command center.
+False positive/negative handling: Simulate a false alarm, early low-confidence signal, or conflicting signals and show verification, escalation, correction, or alert retraction.
+Robustness and degraded mode: Handle API downtime, stale data, missing location, duplicate incidents, and rate limits with fallback sources or manual escalation.
+EXAMPLE SCENARIO
+
+Input signals: Social posts report flooding in G-10, weather API shows heavy rainfall, traffic API shows congestion spike, and one field report suggests a broken water main instead of flooding. At the same time, a heat emergency is reported in a nearby low-income neighborhood.
+
+Detection: Classifies G-10 incident as probable urban flooding with confidence score and identifies conflicting water-main hypothesis.
+Prediction: Estimates affected zones, likely duration, congestion spread, and vulnerable population risk.
+Resource allocation: Prioritizes rescue teams and police traffic units for G-10 while assigning medical outreach to heat emergency based on severity and resource constraints.
+Simulation: Reroutes traffic, creates emergency ticket, sends public alert, notifies hospital, updates incident dashboard, and simulates impact on response time and congestion.
+Recovery: If field verification confirms only a water-main burst, system updates classification, retracts public flood alert, and notifies utility provider.
+RECOMMENDED STRESS-TEST SCENARIOS
+
+Two or more crises occur within 30 minutes and compete for limited emergency resources.
+Social media indicates flooding but official sensor data is unavailable or contradictory.
+An API fails mid-response and the system must use cached or alternate data.
+Public alert causes evacuation congestion, requiring staged alerting or rerouting. False alarm requires correction, apology/retraction, and log update.
+DELIVERABLES
+
+Working prototype with a mobile app as mandatory and web app/dashboard as optional.
+Demo video of 3-5 minutes showing multi-source input -> crisis detection -> severity prediction -> resource allocation -> simulated response -> impact visualization -> recovery scenario.
+Antigravity agent trace/logs showing signal fusion, confidence scoring, crisis classification, allocation trade-offs, stakeholder messages, action execution, and fallback behavior. 
+README with architecture, data stream schemas, Antigravity usage, APIs/tools, assumptions, privacy/safety note, cost/latency analysis, baseline comparison, scalability discussion, and limitations.
+EVALUATION CRITERIA
+
+Antigravity integration 20%
+Crisis detection and severity analysis 25%
+Resource optimization and multi-crisis coordination 20%
+Impact simulation and stakeholder coordination 15%
+Robustness, scalability, cost and latency 10%
+Innovation and UX 10%
+Page 4 of 7
+Never submit passwords through Google Forms.
+This content is neither created nor endorsed by Google. - Contact form owner - Terms of Service - Privacy Policy
+Does this form look suspicious? Report
+
+Google
+
+#AISeekho 2026 - Challenge Selection
+abdul.samad538541@gmail.com Switch account
+ 
+Challenge 4: The Mobile App Alchemy: Agentic Game Quest (Genre-Agnostic: Hyper-Casual / RPG / Puzzle / Strategy/ Single/ Multiplayer)
+CHALLENGE OVERVIEW
+
+Mobile gaming is evolving beyond static levels and predictable mechanics. This challenge asks teams to build a mobile game in any genre - hyper-casual, puzzle, RPG, strategy, simulation, multiplayer, or hybrid - where Google Antigravity drives intelligent game behavior. The game must show that agentic AI improves gameplay by adapting difficulty, generating content, learning from player behavior, coordinating NPCs/opponents, and optimizing engagement.
+
+PROBLEM STATEMENT
+
+Build a working mobile game with a clear core loop: player action -> feedback -> reward -> progression.
+Use Google Antigravity to drive agentic gameplay decisions, not merely decorative AI responses.
+Show how the agent observes player behavior, infers skill or strategy, decides changes, executes game adaptations, and evaluates outcome.
+Implement adaptive difficulty using multiple player-performance and engagement signals.
+Include agent traces that explain why a level, NPC behavior, reward, hint, or challenge was generated.
+Compare the agentic version against a non-agentic baseline or fixed-rule version.
+MANDATORY REQUIREMENT: GOOGLE ANTIGRAVITY
+
+Use Google Antigravity as the primary orchestrator for gameplay logic, NPC/opponent reasoning, procedural content generation, difficulty adaptation, rewards, validation, or narrative decisions.
+Antigravity must manage structured agent workflows and state decisions such as skill assessment, level generation, fairness validation, and reward logic. 
+Teams must show Antigravity decision traces: what was observed, inferred, decided, executed, and measured.
+WHAT COUNTS AS AGENTIC?
+
+1. Not Sufficient
+
+Fixed rule: if score > 1000, set difficulty to hard.
+Preloaded level_7.json is selected from a fixed library.
+NPC attacks when player is near.
+Random rewards or fixed loot table.
+2. Expected Agentic Behavior
+
+Agent observes score, timing, accuracy, retry behavior, session trend, and strategy pattern; infers skill and boredom/frustration risk; generates a difficulty adjustment with explanation.
+Agent generates a new level configuration for target difficulty, checks solvability/fairness, rejects poor configurations, and stores reasoning trace.
+NPC observes the player’s dominant strategy, predicts next move, changes tactics, and adapts again if the player counters.
+Reward agent evaluates effort, progress, retention risk, and fairness before assigning a reward or challenge.
+SYSTEM REQUIREMENTS
+
+Core loop engine: Game must have a polished, playable, repeatable loop with smooth feedback, scoring, rewards, and progression.
+Adaptive difficulty: Use at least five factors such as completion time, accuracy, resource efficiency, retry count, win/loss ratio, session length, quit behavior, learning speed, or strategy consistency.
+Intelligent NPC/opponent behavior: NPCs or opponents should observe, reason, adapt, and remember patterns. If genre has no NPCs, use an equivalent challenge-generation or puzzle-master agent.
+Procedural content generation: Agent generates levels, quests, puzzles, encounters, or missions; validates solvability, fairness, target difficulty, and novelty.
+Quality-control agent: Validate generated content to avoid impossible, trivial, unfair, or broken levels. Show acceptance/rejection logs.
+Retention and engagement metrics: Track session length, retries, churn risk, difficulty spike abandonment, challenge acceptance, feature exploration, and satisfaction proxy.
+Fair play/referee logic: Agent checks rule compliance, scoring validity, reward fairness, anti-exploit behavior, and multiplayer fairness where applicable.
+Comparative baseline: Show agentic vs fixed-rule gameplay comparison using engagement, win rate, retry rate, or player satisfaction proxy.
+Optional multimodal innovation: Camera, microphone, location, or multiplayer features may be used if privacy-preserving and relevant to gameplay.
+Privacy and safety: Do not store raw personal images/audio/location. Use on-device processing, anonymized signals, or explicit mock data where needed.
+EXAMPLE SCENARIO
+
+A puzzle/adventure game tracks that the player completes Level 5 in 45 seconds against a 60-second par time with 98% accuracy and two sessions of steady improvement. The agent infers that the player may become bored if difficulty remains unchanged.
+
+Observation: Fast completion, high accuracy, low retry count, increasing session length.
+Inference: Player is advanced; current puzzle family is too easy.
+Decision: Increase difficulty by 1.3x and introduce one new mechanic while keeping expected win rate around 50-60%.
+Action: Generate new level with additional obstacle pattern, validate solvability, and adjust reward.
+Evaluation: Track whether the next attempt creates a close-call moment without causing frustration.
+RECOMMENDED STRESS-TEST SCENARIOS
+
+Player repeatedly fails and the agent must reduce frustration without making the game boring.
+Player discovers an exploit or dominant strategy; NPC or level agent must counter it fairly.
+Generated level is impossible and quality-control agent must reject and regenerate it.
+Agentic version must demonstrate better engagement or balanced difficulty than fixed-rule baseline.
+Multiplayer matchmaking must avoid unfair pairings or repeated mismatches if multiplayer is implemented.
+DELIVERABLES
+
+Working mobile game prototype.
+Demo video of around 3 minutes focusing on gameplay and showing how Antigravity makes the experience adaptive, intelligent, and replayable.
+Architecture map showing Antigravity workflows, agent roles, state management, player metrics, and tool/data flow.
+Agent trace/logs showing observation, inference, decision, action, and outcome evaluation.
+README explaining the game hook, baseline comparison, engagement metrics, content-generation logic, privacy approach, and limitations.
+EVALUATION CRITERIA
+
+Antigravity integration 25%
+Gameplay engagement and retention 25%
+Agentic innovation 20%
+Technical polish 15%
+Originality and creativity 10%
+Comparative proof bonus +5%
+Page 5 of 7
+Never submit passwords through Google Forms.
+This content is neither created nor endorsed by Google. - Contact form owner - Terms of Service - Privacy Policy
+Does this form look suspicious? Report
+
+Google
+
+
+#AISeekho 2026 - Challenge Selection
+abdul.samad538541@gmail.com Switch account
+ 
+SHARED SUBMISSION CHECKLIST
+Working prototype: Mobile app is mandatory for all challenges. Web app/dashboard is optional unless needed for demonstration.
+Demo video: 3-5 minutes for Challenges 1-3; around 3 minutes for Challenge 4. Must show agentic workflow end to end.
+Demo video: 2–3-minute video which shows a screen recording on how your team made use of Antigravity solutions 
+Antigravity trace/logs: Workplan, task plan, agent observations, reasoning, decisions, tool calls, action execution, error recovery, and final outcomes.
+README/documentation: Architecture, data schemas, tools/APIs, Antigravity role, setup steps, assumptions, privacy note, cost/latency, scalability, baseline comparison, and limitations.
+Baseline comparison: Show how agentic system performs better than simple heuristic or non-agentic implementation.
+Robustness evidence: At least one failure, edge case, contradiction, missing data, or fallback scenario demonstrated.
+Cost and scalability note: Cost per operation or API call estimate; 10x/100x scaling discussion; latency or throughput estimate.
+FINAL NOTES FOR PARTICIPANTS
+Do not build a simple summarizer, listing app, static dashboard, fixed-rule game, or hard-coded workflow and call it agentic.
+Judges will look for evidence that the system observes, reasons, decides, acts, evaluates, and adapts.
+Use realistic mock data if real APIs are unavailable. Clearly label synthetic data and avoid personal or sensitive information.
+Prioritize a reliable end-to-end workflow over an overly broad but shallow implementation.
+Page 6 of 7
+Never submit passwords through Google Forms.
+This content is neither created nor endorsed by Google. - Contact form owner - Terms of Service - Privacy Policy
+Does this form look suspicious? Report
+
+Google Forms
+
+
+
+#AISeekho 2026 - Challenge Selection
+abdul.samad538541@gmail.com Switch account
+ 
+* Indicates required question
+Challenge Selection
+Kindly Fill in the required information and submit your choice. Once submission has been made, it cannot be changed
+Team Lead Name
+*
+Team Lead Email
+*
+Team Lead CNIC
+*
+City Seclection (Note: Logistics support will be provided for participation in Final pitching Round and only from Lahore and Karachi to Islamabad)
+*
+Islamabad
+Lahore
+Karachi
+Challenge Selection (Note: Please make sure you have read all details of the selected challenge. ONCE A CHALLENGE SELECTION HAS BEEN SUBMITTED, IT CANNOT BE CHANGED)
+*
+Challenge 1: Autonomous Content-to-Action Agent (Insight → Action System)
+Challenge 2: AI Service Orchestrator for Informal Economy
+Challenge 3: Crisis Intelligence & Response Orchestrator (CIRO)
+Challenge 4: The Mobile App Alchemy: Agentic Game Quest (Genre-Agnostic: Hyper-Casual / RPG / Puzzle / Strategy/ Single/ Multiplayer)
+A copy of your responses will be emailed to the address you provided.
+Page 7 of 7
+Never submit passwords through Google Forms.
+reCAPTCHA
+Privacy
+Terms
+This content is neither created nor endorsed by Google. - Contact form owner - Terms of Service - Privacy Policy
+Does this form look suspicious? Report
+
+Google F
+
+
+
+
+
+

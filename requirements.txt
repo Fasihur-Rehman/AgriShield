@@ -17,6 +17,7 @@ transformers>=4.41.2
 numpy>=1.26.0
 scipy>=1.13.0
 scikit-learn>=1.4.0
+pandas>=2.2.0
 
 # --- Networking & HTTP clients ---
 requests>=2.31.0
