@@ -314,31 +314,47 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   // ==================== FARM GPS SECTION ====================
   Widget _buildFarmerContextSection() {
     return _buildCard(
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: const BoxDecoration(color: AppTheme.secondaryMint, shape: BoxShape.circle),
-            child: const Icon(Icons.location_on, color: AppTheme.primaryGreen, size: 20),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Align(
-                  alignment: isUrdu ? Alignment.centerRight : Alignment.centerLeft,
-                  child: Text(isUrdu ? 'فارم کی لوکیشن' : 'Farm Location Coordinates', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                ),
-                const SizedBox(height: 2),
-                Align(
-                  alignment: isUrdu ? Alignment.centerRight : Alignment.centerLeft,
-                  child: Text(isUrdu ? 'سیکٹر جی-13، اسلام آباد • $_farmerLatitude, $_farmerLongitude' : 'G-13, Islamabad • $_farmerLatitude, $_farmerLongitude', style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
-                ),
-              ],
+      child: InkWell(
+        onTap: () {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(isUrdu ? "فارم کی لوکیشن ریفریش کی جا رہی ہے..." : "Refreshing farm location..."),
+              backgroundColor: AppTheme.primaryGreen,
+              duration: const Duration(seconds: 2),
             ),
+          );
+        },
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.all(4.0),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: const BoxDecoration(color: AppTheme.secondaryMint, shape: BoxShape.circle),
+                child: const Icon(Icons.location_on, color: AppTheme.primaryGreen, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Align(
+                      alignment: isUrdu ? Alignment.centerRight : Alignment.centerLeft,
+                      child: Text(isUrdu ? 'فارم کی لوکیشن' : 'Farm Location Coordinates', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                    ),
+                    const SizedBox(height: 2),
+                    Align(
+                      alignment: isUrdu ? Alignment.centerRight : Alignment.centerLeft,
+                      child: Text(isUrdu ? 'سیکٹر جی-13، اسلام آباد • $_farmerLatitude, $_farmerLongitude' : 'G-13, Islamabad • $_farmerLatitude, $_farmerLongitude', style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.touch_app, color: AppTheme.primaryGreen, size: 16),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -698,13 +714,29 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           Text(isUrdu ? 'تجویز کردہ علاج کا منصوبہ:' : 'Recommended Treatment Plan:', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
           const SizedBox(height: 4),
           ...(isUrdu ? disease.treatmentsUrdu : disease.treatments).map((treatment) => Padding(
-                padding: const EdgeInsets.only(bottom: 2.0),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('• ', style: TextStyle(color: AppTheme.primaryGreen, fontWeight: FontWeight.bold)),
-                    Expanded(child: Text(treatment, style: const TextStyle(fontSize: 11))),
-                  ],
+                padding: const EdgeInsets.only(bottom: 4.0),
+                child: InkWell(
+                  onTap: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(isUrdu ? 'علاج کا مرحلہ منتخب کیا گیا: "$treatment"' : 'Selected Treatment Step: "$treatment"'),
+                        backgroundColor: AppTheme.primaryGreen,
+                        duration: const Duration(seconds: 2),
+                      ),
+                    );
+                  },
+                  borderRadius: BorderRadius.circular(8),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 6.0),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('• ', style: TextStyle(color: AppTheme.primaryGreen, fontWeight: FontWeight.bold)),
+                        Expanded(child: Text(treatment, style: const TextStyle(fontSize: 11))),
+                        const Icon(Icons.check_circle_outline, color: AppTheme.primaryGreen, size: 14),
+                      ],
+                    ),
+                  ),
                 ),
               )),
           const SizedBox(height: 12),
@@ -1169,29 +1201,43 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(bottom: 20.0),
-              child: Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppTheme.secondaryMint),
-                  boxShadow: [
-                    BoxShadow(color: Colors.black.withOpacity(0.01), blurRadius: 4, offset: const Offset(0, 2)),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      step.type.toUpperCase(),
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 10, color: themeColor, letterSpacing: 0.8),
+              child: InkWell(
+                onTap: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(isUrdu 
+                          ? 'تفصیلی علمی عمل: ${step.type} - ${step.content.split(" ").first}...'
+                          : 'Detailed Cognitive Step: ${step.type} - ${step.content.split(" ").first}...'),
+                      backgroundColor: themeColor,
+                      duration: const Duration(seconds: 2),
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      step.content,
-                      style: const TextStyle(fontSize: 11, color: AppTheme.textDark, height: 1.4),
-                    ),
-                  ],
+                  );
+                },
+                borderRadius: BorderRadius.circular(16),
+                child: Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppTheme.secondaryMint),
+                    boxShadow: [
+                      BoxShadow(color: Colors.black.withOpacity(0.01), blurRadius: 4, offset: const Offset(0, 2)),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        step.type.toUpperCase(),
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 10, color: themeColor, letterSpacing: 0.8),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        step.content,
+                        style: const TextStyle(fontSize: 11, color: AppTheme.textDark, height: 1.4),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
