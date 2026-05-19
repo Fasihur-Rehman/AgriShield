@@ -25,6 +25,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from matching_engine import match_provider, format_match_trace
 from scheduling_matrix import find_next_slot
+from geo_fallback import geo_fallback
 
 logger = logging.getLogger(__name__)
 
@@ -238,10 +239,22 @@ async def api_match(req: MatchRequest, request: Request) -> dict[str, Any]:
         req.top_n,
     )
 
+    # ── Step 2.5: Validate and resolve farmer coordinates (Task 14 Fallback) ──
+    resolved_lat, resolved_lon, used_fallback = geo_fallback.resolve(
+        lat=req.farmer_lat,
+        lon=req.farmer_lon,
+        hint=req.raw_text,
+    )
+    if used_fallback:
+        logger.warning(
+            f"Farmer coordinates ({req.farmer_lat}, {req.farmer_lon}) "
+            f"invalid — resolved to fallback ({resolved_lat}, {resolved_lon})"
+        )
+
     # ── Step 3: Run matching engine — Task 9 ──────────────────────────────────
     match_result: dict[str, Any] = await match_provider(
-        farmer_lat=         req.farmer_lat,
-        farmer_lon=         req.farmer_lon,
+        farmer_lat=         resolved_lat,
+        farmer_lon=         resolved_lon,
         farmer_raw_text=    req.raw_text,
         search_constraints= search_constraints,
         providers=          providers,
@@ -258,8 +271,8 @@ async def api_match(req: MatchRequest, request: Request) -> dict[str, Any]:
             slot = find_next_slot(
                 provider_id=pid,
                 urgency=    req.urgency,
-                farmer_lat= req.farmer_lat,
-                farmer_lon= req.farmer_lon,
+                farmer_lat= resolved_lat,
+                farmer_lon= resolved_lon,
             )
             provider_result["next_available_slot"] = slot[3] if slot else None  # "11:00 AM"
             provider_result["next_available_date"] = slot[2] if slot else None  # "2026-05-19"
@@ -272,6 +285,7 @@ async def api_match(req: MatchRequest, request: Request) -> dict[str, Any]:
 
     # ── Step 5: Attach formatted Antigravity trace ────────────────────────────
     match_result["trace"] = format_match_trace(match_result)
+    match_result["geo_fallback_used"] = used_fallback
 
     logger.info(
         "POST /api/match | status=%s | pool=%d | top=%s",

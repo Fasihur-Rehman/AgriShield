@@ -1,0 +1,26 @@
+{
+  "version": "1.0",
+  "description": "Pakistan agricultural district centroids for GPS fallback",
+  "districts": [
+    {"name": "G-13 Islamabad",     "province": "ICT",    "lat": 33.6844, "lon": 72.9892, "is_urban": true},
+    {"name": "Multan",             "province": "Punjab", "lat": 30.1575, "lon": 71.5249, "is_urban": true},
+    {"name": "Lahore",             "province": "Punjab", "lat": 31.5497, "lon": 74.3436, "is_urban": true},
+    {"name": "Faisalabad",         "province": "Punjab", "lat": 31.4504, "lon": 73.1350, "is_urban": true},
+    {"name": "Rawalpindi",         "province": "Punjab", "lat": 33.5651, "lon": 73.0169, "is_urban": true},
+    {"name": "Gujranwala",         "province": "Punjab", "lat": 32.1617, "lon": 74.1883, "is_urban": true},
+    {"name": "Sargodha",           "province": "Punjab", "lat": 32.0836, "lon": 72.6711, "is_urban": false},
+    {"name": "Sahiwal",            "province": "Punjab", "lat": 30.6682, "lon": 73.1066, "is_urban": false},
+    {"name": "Bahawalpur",         "province": "Punjab", "lat": 29.3956, "lon": 71.6836, "is_urban": false},
+    {"name": "Rahim Yar Khan",     "province": "Punjab", "lat": 28.4212, "lon": 70.2989, "is_urban": false},
+    {"name": "Jhang",              "province": "Punjab", "lat": 31.2681, "lon": 72.3181, "is_urban": false},
+    {"name": "Okara",              "province": "Punjab", "lat": 30.8138, "lon": 73.4534, "is_urban": false},
+    {"name": "Kasur",              "province": "Punjab", "lat": 31.1160, "lon": 74.4470, "is_urban": false},
+    {"name": "Sheikhupura",        "province": "Punjab", "lat": 31.7167, "lon": 73.9850, "is_urban": false},
+    {"name": "Hyderabad",          "province": "Sindh",  "lat": 25.3792, "lon": 68.3683, "is_urban": true},
+    {"name": "Sukkur",             "province": "Sindh",  "lat": 27.7052, "lon": 68.8574, "is_urban": false},
+    {"name": "Larkana",            "province": "Sindh",  "lat": 27.5570, "lon": 68.2270, "is_urban": false},
+    {"name": "Peshawar",           "province": "KPK",    "lat": 34.0150, "lon": 71.5249, "is_urban": true},
+    {"name": "Mardan",             "province": "KPK",    "lat": 34.1986, "lon": 72.0404, "is_urban": false},
+    {"name": "Quetta",             "province": "Balochistan","lat":30.1798,"lon":66.9750,"is_urban": true}
+  ]
+}

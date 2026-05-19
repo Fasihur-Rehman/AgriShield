@@ -41,6 +41,8 @@ from routes.match import router as match_router
 from routes.book import router as book_router
 from routes.webhooks import router as webhook_router
 from routes.diagnose import router as diagnose_router
+from routes.enroute import router as enroute_router
+from geo_fallback import geo_fallback
 
 try:
     from agent_core import AgriShieldOrchestrator
@@ -196,6 +198,7 @@ app.include_router(match_router)
 app.include_router(book_router)
 app.include_router(webhook_router)
 app.include_router(diagnose_router)
+app.include_router(enroute_router)
 
 # ---------------------------------------------------------------------------
 # Startup Event — Task 7: pre-compute skill embeddings for all providers
@@ -263,6 +266,11 @@ async def startup_event():
         app.state.roman_urdu_dict = _json.loads(_roman_path.read_text(encoding="utf-8"))
     else:
         app.state.roman_urdu_dict = {}
+    # ---------------------------------------------------------------------------
+
+    # 10. -- TASK 14: Load geo fallback cache --
+    geo_fallback.load()
+    app.state.geo_fallback = geo_fallback
     # ---------------------------------------------------------------------------
 
     print(

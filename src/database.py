@@ -37,12 +37,12 @@ def get_connection() -> sqlite3.Connection:
 
     Row factory is set to ``sqlite3.Row`` so callers can access columns by
     name (e.g., ``row["farmer_lat"]``) rather than by index.
-
-    The connection is NOT thread-safe by default. Use ``check_same_thread=False``
-    only if you know what you are doing (FastAPI workers share state safely
-    because SQLite WAL mode handles concurrent reads).
     """
-    conn = sqlite3.connect(str(DB_PATH), check_same_thread=False)
+    conn = sqlite3.connect(
+        str(DB_PATH),
+        check_same_thread=False,
+        timeout=5.0
+    )
     conn.row_factory = sqlite3.Row
     return conn
 
