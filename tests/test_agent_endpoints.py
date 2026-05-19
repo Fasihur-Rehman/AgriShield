@@ -9,7 +9,7 @@ if hasattr(sys.stdout, 'reconfigure'):
 
 def test_agent_flow():
     # Start server and run test
-    url_base = "http://127.0.0.1:8000"
+    url_base = "http://127.0.0.1:8001"
     
     print("\n--- Starting Integrated Multi-Agent REST API Tests ---")
     

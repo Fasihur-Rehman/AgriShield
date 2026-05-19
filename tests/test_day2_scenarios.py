@@ -7,7 +7,7 @@ if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 
 def run_scenario_tests():
-    url_base = "http://127.0.0.1:8000"
+    url_base = "http://127.0.0.1:8001"
     
     print("=" * 60)
     # Print a beautiful visual header for the lead's Day 2 validation run

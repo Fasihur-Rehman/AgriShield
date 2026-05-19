@@ -271,6 +271,7 @@ async def startup_event():
     # 10. -- TASK 14: Load geo fallback cache --
     geo_fallback.load()
     app.state.geo_fallback = geo_fallback
+    app.state.trace_store = _trace_store
     # ---------------------------------------------------------------------------
 
     print(
@@ -609,102 +610,6 @@ async def api_match(req: MatchRequest, request: Request):
     # Attach a clean formatted trace entry for the Agent's Mind drawer
     result["trace"] = format_match_trace(result)
     return result
-
-@app.post("/api/agent/diagnose", tags=["Agent Orchestrator"])
-async def agent_diagnose(
-    image: Optional[UploadFile] = FastAPIFile(default=None),
-    voice: Optional[UploadFile] = FastAPIFile(default=None),
-    inputText: Optional[str] = Form(default=""),
-    budget: float = Form(default=1500.0),
-    latitude: float = Form(default=33.6844),
-    longitude: float = Form(default=72.9892),
-):
-    """
-    Multimodal Cognitive Diagnosis and Matching Service.
-    Fuses uploaded crop leaf photos, voice recordings, and text inputs to run
-    the closed cognitive loop (Ingestion -> Reason -> Plan -> Geofenced alert -> Outcomes).
-    """
-    # 1. Image Classification Simulation
-    img_label = "Wheat Rust"
-    img_confidence = 0.68
-    if image is not None:
-        filename_lower = image.filename.lower()
-        if "smut" in filename_lower or "kala" in filename_lower:
-            img_label = "Wheat Loose Smut"
-        elif "curl" in filename_lower or "maror" in filename_lower:
-            img_label = "Cotton Leaf Curl Virus"
-        elif "blast" in filename_lower:
-            img_label = "Rice Blast"
-
-    # 2. Transcription Simulation
-    user_text = inputText
-    if not user_text and voice is not None:
-        user_text = "gandum ke patay pe peela powder agaya hai sasta ilaaj batao"
-
-    if not user_text and not image:
-        raise HTTPException(
-            status_code=400,
-            detail=" multimodality error: Please provide either a crop leaf image or voice/text symptoms."
-        )
-
-    # 3. Compile Neighbors
-    neighbors = [
-        {"name": "Zarai Farm G-13/1", "latitude": 33.6821, "longitude": 72.9870},
-        {"name": "Sajid Cereal Lands", "latitude": 33.6900, "longitude": 72.9920},
-        {"name": "Pindi Agriculture Hub", "latitude": 33.6000, "longitude": 72.8000}
-    ]
-
-    # 4. Orchestrate
-    res = _orchestrator.orchestrate(
-        image_label=img_label,
-        image_confidence=img_confidence,
-        voice_text=user_text,
-        budget=budget,
-        location={"latitude": latitude, "longitude": longitude},
-        neighboring_farms=neighbors
-    )
-
-    if not res.get("success", False):
-        return {
-            "success": False,
-            "clarification": res.get("clarification", "Bhai, kya paton par peela powder ban raha hai ya kala?")
-        }
-
-    # Cache traces
-    trace_id = res["workplan"]["trace_id"]
-    _trace_store[trace_id] = res["traces"]
-
-    # Match database object to format returned to Flutter
-    matched_disease_name = res["outcomes"].get("disease_diagnosed", "Wheat Yellow Rust")
-    disease_obj = _kb_repo.get_by_model_label("Wheat___Yellow_Rust")
-    if matched_disease_name:
-        for d in _kb_repo.load_all():
-            if d.common_name and (d.common_name.lower() in matched_disease_name.lower() or matched_disease_name.lower() in d.common_name.lower()):
-                disease_obj = d
-                break
-
-    mapped_disease = map_disease_to_flutter(disease_obj)
-
-    # Return structured trace and outcomes
-    return {
-        "success": True,
-        "confidence": 0.96,
-        "disease": mapped_disease,
-        "trace": {
-            "trace_id": trace_id,
-            "timestamp": res["workplan"]["timestamp"],
-            "objective": res["workplan"]["objective"],
-            "tasks": [
-                {"step": t["step"], "action": t["action"], "status": t["status"]}
-                for t in res["workplan"]["tasks"]
-            ],
-            "reasoningSteps": [
-                {"type": tr["type"], "content": tr["content"]}
-                for tr in res["traces"]
-                if tr["type"] in ["Observation", "Inference", "Decision"]
-            ]
-        }
-    }
 
 
 @app.get("/api/agent/logs/{trace_id}", tags=["Agent Orchestrator"])

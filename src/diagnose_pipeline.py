@@ -96,9 +96,9 @@ def run_intent_extraction(state: PipelineState, roman_urdu_dict: dict) -> Pipeli
     transcript = state.voice_transcript.lower()
     tokens = transcript.split()
 
-    mapped_symptoms = [symptom_map[t] for t in tokens if t in symptom_map]
-    mapped_constraints = [constraint_map[t] for t in tokens if t in constraint_map]
-    symptom_keywords = list(set(mapped_symptoms))
+    mapped_symptoms = [symptom_map[t] for t in tokens if t in symptom_map and symptom_map[t] != ""]
+    mapped_constraints = [constraint_map[t] for t in tokens if t in constraint_map and constraint_map[t] != ""]
+    symptom_keywords = [s for s in list(set(mapped_symptoms)) if s]
     recognized = len(mapped_symptoms) + len(mapped_constraints)
     text_conf = min(recognized / max(len(tokens), 1), 1.0)
 
@@ -109,7 +109,7 @@ def run_intent_extraction(state: PipelineState, roman_urdu_dict: dict) -> Pipeli
     state.intent = {
         "crop_type": _infer_crop_type(tokens),
         "symptom_keywords": symptom_keywords if symptom_keywords else ["unknown_symptom"],
-        "raw_symptoms_roman": [t for t in tokens if t in symptom_map],
+        "raw_symptoms_roman": [t for t in tokens if t in symptom_map and symptom_map[t] != ""],
         "budget_constraint": budget_hint,
         "budget_pkr": state.farmer_budget_pkr,
         "urgency_level": urgency,
@@ -146,12 +146,14 @@ def run_diagnosis(state: PipelineState, kb_repo: Any, image_classification_resul
     if img_label and img_conf >= 0.85:
         disease, final_confidence, fusion_mode = kb_repo.get_by_model_label(img_label), img_conf, "IMAGE_DOMINANT"
     elif img_label and img_conf >= 0.60:
-        disease = kb_repo.get_by_model_label(img_label) or kb_repo.match_by_symptoms(state.intent["symptom_keywords"])
-        nlp_match = kb_repo.match_by_symptoms(state.intent["symptom_keywords"])
+        raw_sympts = state.intent.get("raw_symptoms_roman", []) or state.intent["symptom_keywords"]
+        disease = kb_repo.get_by_model_label(img_label) or kb_repo.match_by_symptoms(raw_sympts)
+        nlp_match = kb_repo.match_by_symptoms(raw_sympts)
         final_confidence = min(img_conf + 0.15, 0.99) if (nlp_match and disease and nlp_match.disease_id == disease.disease_id) else img_conf
         fusion_mode = "FUSED"
     else:
-        disease = kb_repo.match_by_symptoms(state.intent["symptom_keywords"])
+        raw_sympts = state.intent.get("raw_symptoms_roman", []) or state.intent["symptom_keywords"]
+        disease = kb_repo.match_by_symptoms(raw_sympts)
         final_confidence = round(state.intent.get("text_confidence", 0.5) * 0.85, 2)
         fusion_mode = "NLP_ONLY"
 
@@ -182,10 +184,18 @@ def run_safety_net(state: PipelineState) -> PipelineState:
         return state
     state.allowed_types = ["ngo", "philanthropist", "government"]
     state.subsidy_flag = True
-    state.pipeline_trace.append({"agent": "SafetyNetAgent", "type": "Decision",
-        "content": (f"Budget PKR {state.farmer_budget_pkr}. Safety Net ACTIVATED. "
-                    "Restricted to NGO, Philanthropist, Government. Subsidy flag set."),
-        "timestamp": datetime.now(timezone.utc).isoformat()})
+    state.pipeline_trace.append({
+        "agent": "SafetyNetAgent",
+        "type": "Inference",
+        "content": "Zero budget declared. Farmer is financially vulnerable. Activating Social Safety Net...",
+        "timestamp": datetime.now(timezone.utc).isoformat()
+    })
+    state.pipeline_trace.append({
+        "agent": "SafetyNetAgent",
+        "type": "Decision",
+        "content": f"Budget PKR {state.farmer_budget_pkr}. Safety Net ACTIVATED. Restricted to NGO, Philanthropist, Government. Subsidy flag set.",
+        "timestamp": datetime.now(timezone.utc).isoformat()
+    })
     return state
 
 
@@ -335,7 +345,7 @@ def run_pricing(state: PipelineState) -> PipelineState:
 # STEP 7 — SIMULATION CHAIN (adapter over individual sim functions)
 # ─────────────────────────────────────────────────────────────────────────────
 
-def run_simulation(state: PipelineState) -> PipelineState:
+def run_simulation(state: PipelineState, providers: list[dict]) -> PipelineState:
     if state.fallback_triggered or state.top_provider_dict is None:
         return state
     from simulation_engine import (simulate_sms_to_doctor, simulate_community_alert,
@@ -350,28 +360,45 @@ def run_simulation(state: PipelineState) -> PipelineState:
     execution_log = []
 
     # 1. SMS to doctor
-    sms = simulate_sms_to_doctor(provider=provider_dict, farmer_lat=state.farmer_lat,
-        farmer_lon=state.farmer_lon, disease_name=disease_name,
-        booked_date=date_str, booked_time=time_str, booking_id=booking_id)
+    sms = simulate_sms_to_doctor(
+        provider=provider_dict,
+        farmer_lat=state.farmer_lat,
+        farmer_lon=state.farmer_lon,
+        disease_name=disease_name,
+        booked_date=date_str,
+        booked_time=time_str,
+        booking_id=booking_id
+    )
     execution_log.append(sms)
 
     # 2. Community alert (conditional)
     if state.contagion_flag and state.alert_payload:
-        alert = simulate_community_alert(disease_name=disease_name,
-            farmer_lat=state.farmer_lat, farmer_lon=state.farmer_lon,
-            contagion_radius_km=state.disease.contagion_radius_km if state.disease else 2.5)
+        alert = simulate_community_alert(
+            farmer_lat=state.farmer_lat,
+            farmer_lon=state.farmer_lon,
+            disease_name=disease_name,
+            contagion_radius_km=state.disease.contagion_radius_km if state.disease else 2.5,
+            providers=providers
+        )
         execution_log.append(alert)
 
     # 3. Farm state transition
-    farm_result = simulate_farm_state_transition(farm_id=state.farm_id,
-        disease_name=disease_name, booking_id=booking_id)
+    farm_result = simulate_farm_state_transition(
+        farmer_id=state.farmer_id,
+        current_state="Healthy"
+    )
     execution_log.append(farm_result)
 
     # 4. PDF receipt
-    receipt_labels = state.pricing_receipt.get("receipt_labels", {}) if state.pricing_receipt else {}
-    pdf = generate_pdf_receipt(booking_id=booking_id, farmer_id=state.farmer_id,
-        provider_name=provider_dict.get("name", "Unknown"), disease_name=disease_name,
-        receipt_labels=receipt_labels)
+    pdf = generate_pdf_receipt(
+        booking_id=booking_id,
+        provider=provider_dict,
+        farmer_id=state.farmer_id,
+        booked_date=date_str,
+        booked_time=time_str,
+        price_breakdown=state.pricing_receipt if state.pricing_receipt else {},
+        disease_name=disease_name
+    )
     execution_log.append(pdf)
 
     before_status = farm_result.get("before", "Healthy")
@@ -484,7 +511,7 @@ async def run_pipeline(
     post_steps = [
         ("Scheduling", lambda: run_scheduling(state)),
         ("Pricing", lambda: run_pricing(state)),
-        ("Simulation", lambda: run_simulation(state)),
+        ("Simulation", lambda: run_simulation(state, providers)),
     ]
 
     for step_name, step_fn in post_steps:

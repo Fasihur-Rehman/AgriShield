@@ -338,7 +338,7 @@ class KnowledgeBaseRepository:
             symptom_keywords: Tokenised keywords from the NLP pipeline,
                               e.g. ``["peela", "powder", "zang"]``.
         """
-        normalised = [kw.lower() for kw in symptom_keywords]
+        normalised = [kw.lower() for kw in symptom_keywords if kw and len(kw.strip()) > 1]
         best_disease: Disease | None = None
         best_score: int = 0
 
