@@ -39,6 +39,8 @@ from database import init_db
 from scheduling_matrix import initialize_matrix, get_available_slots
 from routes.match import router as match_router
 from routes.book import router as book_router
+from routes.webhooks import router as webhook_router
+from routes.diagnose import router as diagnose_router
 
 try:
     from agent_core import AgriShieldOrchestrator
@@ -192,6 +194,8 @@ app = FastAPI(
 # Task 13: POST /api/book  — booking + 5-action simulation engine
 app.include_router(match_router)
 app.include_router(book_router)
+app.include_router(webhook_router)
+app.include_router(diagnose_router)
 
 # ---------------------------------------------------------------------------
 # Startup Event — Task 7: pre-compute skill embeddings for all providers
@@ -250,6 +254,16 @@ async def startup_event():
 
     # 8. Store enriched provider dicts in app state -- accessible in all routes
     app.state.providers = provider_dicts
+
+    # 9. -- TASK 17: Store kb_repo and roman_urdu_dict for /api/agent/diagnose --
+    app.state.kb_repo = _kb_repo
+    import json as _json
+    _roman_path = Path(__file__).parent.parent / "data" / "roman_urdu_dict.json"
+    if _roman_path.exists():
+        app.state.roman_urdu_dict = _json.loads(_roman_path.read_text(encoding="utf-8"))
+    else:
+        app.state.roman_urdu_dict = {}
+    # ---------------------------------------------------------------------------
 
     print(
         f"[OK] AgriShield backend ready. "

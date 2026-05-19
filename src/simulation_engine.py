@@ -321,18 +321,45 @@ def generate_pdf_receipt(
 
 
 # ─────────────────────────────────────────────────────────────────────────────
+# ─────────────────────────────────────────────────────────────────────────────
 # Auto-Reschedule (cancellation / no-show cascade)
 # ─────────────────────────────────────────────────────────────────────────────
+
+def simulate_sms_to_farmer(
+    farmer_id:    str,
+    new_provider: dict[str, Any],
+    booked_date:  str,
+    booked_time:  str,
+) -> dict[str, Any]:
+    """
+    Simulates an SMS to the farmer notifying them of a cancellation and auto-reschedule.
+    """
+    provider_name = new_provider.get("name", "Unknown Provider")
+    message_urdu = (
+        f"معذرت، آپ کے پچھلے ڈاکٹر نے بکنگ منسوخ کر دی ہے۔ "
+        f"ہم نے آپ کو ایک نئے ڈاکٹر ({provider_name}) کے ساتھ "
+        f"{booked_date} کو {booked_time} بجے دوبارہ بک کر دیا ہے۔"
+    )
+    logger.info("SMS to farmer simulated | %s | %s", farmer_id, provider_name)
+    return {
+        "action":          "POST /api/sms/farmer",
+        "status":          "SENT",
+        "recipient_id":    farmer_id,
+        "channel":         "whatsapp_simulation",
+        "message_preview": message_urdu,
+        "timestamp":       datetime.utcnow().isoformat() + "Z",
+    }
+
 
 async def auto_reschedule(
     original_request:      dict[str, Any],
     cancelled_provider_id: str,
     app_state:             Any,
-) -> Optional[str]:
+) -> Optional[tuple[str, dict[str, Any]]]:
     """
     Re-matches and re-books after a cancellation or no-show.
     Late-imports matching_engine and scheduling_matrix to avoid circular imports.
-    Returns new booking_id or None if no providers available.
+    Returns (new_booking_id, farmer_sms_result) or None if no providers available.
     """
     from matching_engine import match_provider
     from scheduling_matrix import find_next_slot, lock_slot
@@ -394,9 +421,17 @@ async def auto_reschedule(
         booked_time=  time_str,
         booking_id=   new_booking_id,
     )
+
+    farmer_sms = simulate_sms_to_farmer(
+        farmer_id=    original_request["farmer_id"],
+        new_provider= new_provider,
+        booked_date=  date_str,
+        booked_time=  time_str,
+    )
+
     logger.info("Auto-rescheduled: old=%s new=%s booking=%s",
                 cancelled_provider_id, new_pid, new_booking_id)
-    return new_booking_id
+    return new_booking_id, farmer_sms
 
 
 # ─────────────────────────────────────────────────────────────────────────────
