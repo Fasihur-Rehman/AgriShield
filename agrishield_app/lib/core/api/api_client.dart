@@ -1,6 +1,6 @@
 import 'dart:convert';
-import 'dart:io';
 import 'package:http/http.dart' as http;
+import 'package:image_picker/image_picker.dart';
 
 class ApiException implements Exception {
   final String message;
@@ -55,8 +55,8 @@ class ApiClient {
   /// Sends a Multipart HTTP POST request for uploading files (images, voice WAV recordings).
   Future<dynamic> postMultipart(
     String endpoint, {
-    File? image,
-    File? voice,
+    XFile? image,
+    XFile? voice,
     Map<String, String>? fields,
     Map<String, String>? headers,
   }) async {
@@ -74,28 +74,24 @@ class ApiClient {
         request.fields.addAll(fields);
       }
 
-      // Attach Crop Leaf Photo
-      if (image != null && await image.exists()) {
-        final stream = http.ByteStream(image.openRead());
-        final length = await image.length();
-        final multipartFile = http.MultipartFile(
+      // Attach Crop Leaf Photo (web-compatible using readAsBytes)
+      if (image != null) {
+        final bytes = await image.readAsBytes();
+        final multipartFile = http.MultipartFile.fromBytes(
           'image',
-          stream,
-          length,
-          filename: image.path.split('/').last,
+          bytes,
+          filename: image.name,
         );
         request.files.add(multipartFile);
       }
 
-      // Attach Voice WAV memo
-      if (voice != null && await voice.exists()) {
-        final stream = http.ByteStream(voice.openRead());
-        final length = await voice.length();
-        final multipartFile = http.MultipartFile(
+      // Attach Voice WAV memo (web-compatible using readAsBytes)
+      if (voice != null) {
+        final bytes = await voice.readAsBytes();
+        final multipartFile = http.MultipartFile.fromBytes(
           'voice',
-          stream,
-          length,
-          filename: voice.path.split('/').last,
+          bytes,
+          filename: voice.name,
         );
         request.files.add(multipartFile);
       }

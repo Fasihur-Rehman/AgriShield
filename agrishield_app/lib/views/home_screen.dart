@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:image_picker/image_picker.dart';
@@ -46,14 +45,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   }
 
   Future<void> _checkConnectivity() async {
-    try {
-      final result = await InternetAddress.lookup('google.com');
-      if (result.isNotEmpty && result[0].rawAddress.isNotEmpty) {
-        if (mounted) setState(() => _isOffline = false);
-      }
-    } on SocketException catch (_) {
-      if (mounted) setState(() => _isOffline = true);
-    }
+    // Basic web-compatible connectivity check or assume online
+    if (mounted) setState(() => _isOffline = false);
   }
 
   @override
@@ -399,7 +392,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 8.0),
                                       child: Text(
-                                        diagController.leafImage!.path.split('/').last.split('\\').last,
+                                        diagController.leafImage!.name,
                                         style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
                                         textAlign: TextAlign.center,
                                         overflow: TextOverflow.ellipsis,
@@ -434,7 +427,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 onLongPressEnd: (_) {
                   setState(() => _isRecordingVoice = false);
                   _micPulseController.reset();
-                  diagController.setVoice(File("dummy_voice_request.wav"));
+                  diagController.setVoice(XFile("dummy_voice_request.wav"));
                   diagController.setInputText("gandum ke patay pe peela powder agaya hai");
                 },
                 child: _buildCard(

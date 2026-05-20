@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import '../models/disease_model.dart';
@@ -9,8 +8,8 @@ enum DiagnosticStatus { initial, loading, success, clarificationNeeded, error }
 
 class DiagnosticsController extends ChangeNotifier {
   DiagnosticStatus _status = DiagnosticStatus.initial;
-  File? _leafImage;
-  File? _voiceMemo;
+  XFile? _leafImage;
+  XFile? _voiceMemo;
   String _inputText = '';
   
   DiseaseModel? _matchedDisease;
@@ -27,8 +26,8 @@ class DiagnosticsController extends ChangeNotifier {
 
   // Getters
   DiagnosticStatus get status => _status;
-  File? get leafImage => _leafImage;
-  File? get voiceMemo => _voiceMemo;
+  XFile? get leafImage => _leafImage;
+  XFile? get voiceMemo => _voiceMemo;
   String get inputText => _inputText;
   DiseaseModel? get matchedDisease => _matchedDisease;
   double get confidence => _confidence;
@@ -38,12 +37,12 @@ class DiagnosticsController extends ChangeNotifier {
   String get errorMessageUrdu => _errorMessageUrdu;
 
   // Setters
-  void setImage(File image) {
+  void setImage(XFile image) {
     _leafImage = image;
     notifyListeners();
   }
 
-  void setVoice(File voice) {
+  void setVoice(XFile voice) {
     _voiceMemo = voice;
     notifyListeners();
   }
@@ -63,7 +62,7 @@ class DiagnosticsController extends ChangeNotifier {
         imageQuality: 85,
       );
       if (pickedFile != null) {
-        _leafImage = File(pickedFile.path);
+        _leafImage = pickedFile;
         // Automatically inject Roman Urdu simulation when a photo is selected
         _inputText = "gandum ke patay pe peela powder agaya hai";
         notifyListeners();

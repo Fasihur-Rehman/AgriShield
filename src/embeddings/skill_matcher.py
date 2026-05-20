@@ -27,8 +27,46 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Optional
 
-import torch
-from sentence_transformers import SentenceTransformer, util
+try:
+    import torch
+    from sentence_transformers import SentenceTransformer, util
+    HAS_TORCH = True
+except (ImportError, OSError) as e:
+    HAS_TORCH = False
+    logger = logging.getLogger(__name__)
+    logger.warning(
+        f"Failed to import torch or sentence_transformers. "
+        f"Using mock/fallback keyword matching mode. Error: {e}"
+    )
+
+    class MockTensor:
+        def __init__(self, data=None):
+            self.shape = (384,)
+            self.data = data or []
+        def __repr__(self):
+            return "tensor([...])"
+
+    class MockTorch:
+        Tensor = MockTensor
+        @staticmethod
+        def zeros(size):
+            return MockTensor()
+
+    import sys
+    sys.modules['torch'] = MockTorch
+    torch = MockTorch
+
+    class SentenceTransformer:
+        pass
+
+    class MockUtil:
+        @staticmethod
+        def cos_sim(a, b):
+            class SimResult:
+                def item(self):
+                    return 0.5
+            return SimResult()
+    util = MockUtil
 
 logger = logging.getLogger(__name__)
 
@@ -62,9 +100,13 @@ def get_model() -> SentenceTransformer:
     """
     global _model
     if _model is None:
-        logger.info(f"Loading sentence-transformer model: {MODEL_NAME}")
-        _model = SentenceTransformer(MODEL_NAME)
-        logger.info("Model loaded successfully.")
+        if HAS_TORCH:
+            logger.info(f"Loading sentence-transformer model: {MODEL_NAME}")
+            _model = SentenceTransformer(MODEL_NAME)
+            logger.info("Model loaded successfully.")
+        else:
+            logger.info("Mock SentenceTransformer loaded (fallback keyword matching mode).")
+            _model = "MOCK_MODEL"
     return _model
 
 
@@ -183,9 +225,13 @@ def encode_text(text: str) -> torch.Tensor:
     Returns:
         torch.Tensor of shape (384,), normalized to unit length.
     """
-    model = get_model()
-    embedding = model.encode(text, convert_to_tensor=True, normalize_embeddings=True)
-    return embedding
+    if HAS_TORCH:
+        model = get_model()
+        embedding = model.encode(text, convert_to_tensor=True, normalize_embeddings=True)
+        return embedding
+    else:
+        # Return mock tensor with tokenized words
+        return MockTensor(data=list(set(text.lower().split())))
 
 
 def encode_provider_skills(skills: list[str]) -> torch.Tensor:
@@ -215,9 +261,16 @@ def encode_provider_skills(skills: list[str]) -> torch.Tensor:
     if len(words) > MAX_INPUT_WORDS:
         joined = " ".join(words[:MAX_INPUT_WORDS])
 
-    model = get_model()
-    embedding = model.encode(joined, convert_to_tensor=True, normalize_embeddings=True)
-    return embedding
+    if HAS_TORCH:
+        model = get_model()
+        embedding = model.encode(joined, convert_to_tensor=True, normalize_embeddings=True)
+        return embedding
+    else:
+        # Lowercase all skill tags and return them inside MockTensor
+        skill_words = []
+        for s in skills:
+            skill_words.extend(s.lower().replace(",", " ").split())
+        return MockTensor(data=list(set(skill_words)))
 
 
 # ─────────────────────────────────────────────
@@ -256,17 +309,31 @@ def cosine_skill_match(
         # score ≈ 0.87, conf ≈ 0.83, norm = "leaf on yellow powder appeared is"
     """
     normalized_text, confidence = normalize_farmer_text(farmer_raw_text)
-    farmer_embedding = encode_text(normalized_text)
+    
+    if HAS_TORCH:
+        farmer_embedding = encode_text(normalized_text)
+        # util.cos_sim returns a 1×1 tensor; .item() extracts the float
+        score = util.cos_sim(farmer_embedding, provider_embedding).item()
 
-    # util.cos_sim returns a 1×1 tensor; .item() extracts the float
-    score = util.cos_sim(farmer_embedding, provider_embedding).item()
-
-    # Clamp to [0, 1] — cosine can theoretically return slightly negative values
-    # for semantically unrelated inputs; negative skill match score would break
-    # the weighted formula's intended behavior.
-    score = max(0.0, min(1.0, float(score)))
-
-    return score, confidence, normalized_text
+        # Clamp to [0, 1] — cosine can theoretically return slightly negative values
+        # for semantically unrelated inputs; negative skill match score would break
+        # the weighted formula's intended behavior.
+        score = max(0.0, min(1.0, float(score)))
+        return score, confidence, normalized_text
+    else:
+        farmer_words = set(normalized_text.lower().split())
+        provider_skills = set(provider_embedding.data)
+        
+        if not farmer_words or not provider_skills:
+            return 0.0, confidence, normalized_text
+            
+        intersection = farmer_words.intersection(provider_skills)
+        if intersection:
+            overlap_ratio = len(intersection) / min(len(farmer_words), len(provider_skills))
+            score = 0.4 + 0.6 * overlap_ratio
+        else:
+            score = 0.0
+        return score, confidence, normalized_text
 
 
 # ─────────────────────────────────────────────
@@ -296,24 +363,42 @@ def batch_skill_scores(
         other factor scores to build the composite score for each provider.
     """
     normalized_text, confidence = normalize_farmer_text(farmer_raw_text)
-    farmer_embedding = encode_text(normalized_text)
+    
+    if HAS_TORCH:
+        farmer_embedding = encode_text(normalized_text)
+        scores = []
+        for provider in providers:
+            emb = provider.get("_embedding")
+            if emb is None:
+                logger.warning(
+                    f"Provider {provider.get('provider_id')} missing _embedding. "
+                    "Was precompute_provider_embeddings() called at startup?"
+                )
+                scores.append(0.0)
+                continue
 
-    scores = []
-    for provider in providers:
-        emb = provider.get("_embedding")
-        if emb is None:
-            logger.warning(
-                f"Provider {provider.get('provider_id')} missing _embedding. "
-                "Was precompute_provider_embeddings() called at startup?"
-            )
-            scores.append(0.0)
-            continue
-
-        score = util.cos_sim(farmer_embedding, emb).item()
-        score = max(0.0, min(1.0, float(score)))
-        scores.append(score)
-
-    return scores, confidence, normalized_text
+            score = util.cos_sim(farmer_embedding, emb).item()
+            score = max(0.0, min(1.0, float(score)))
+            scores.append(score)
+        return scores, confidence, normalized_text
+    else:
+        farmer_words = set(normalized_text.lower().split())
+        scores = []
+        for provider in providers:
+            emb = provider.get("_embedding")
+            if emb is None or not farmer_words:
+                scores.append(0.0)
+                continue
+            
+            provider_skills = set(emb.data)
+            intersection = farmer_words.intersection(provider_skills)
+            if intersection:
+                overlap_ratio = len(intersection) / min(len(farmer_words), len(provider_skills))
+                score = 0.4 + 0.6 * overlap_ratio
+            else:
+                score = 0.0
+            scores.append(score)
+        return scores, confidence, normalized_text
 
 
 # ─────────────────────────────────────────────

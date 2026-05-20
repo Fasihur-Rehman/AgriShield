@@ -183,6 +183,8 @@ def map_disease_to_flutter(d) -> dict:
 # ---------------------------------------------------------------------------
 # FastAPI app
 # ---------------------------------------------------------------------------
+from fastapi.middleware.cors import CORSMiddleware
+
 app = FastAPI(
     title="AgriShield FastAPI Backend",
     description=(
@@ -190,6 +192,14 @@ app = FastAPI(
         "Provides provider matching, disease diagnosis support, and simulation APIs."
     ),
     version="1.0.0",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 # Task 12: POST /api/match — provider matching

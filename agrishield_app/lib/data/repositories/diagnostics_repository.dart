@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:image_picker/image_picker.dart';
 import '../../core/api/api_client.dart';
 import '../../models/disease_model.dart';
 import '../../models/agent_trace_model.dart';
@@ -12,7 +12,7 @@ class DiagnosticResult {
 }
 
 abstract class DiagnosticsRepository {
-  Future<DiagnosticResult> runDiagnosis({File? image, String? text, File? voice, required double budget});
+  Future<DiagnosticResult> runDiagnosis({XFile? image, String? text, XFile? voice, required double budget});
 }
 
 class MockDiagnosticsRepository implements DiagnosticsRepository {
@@ -21,7 +21,7 @@ class MockDiagnosticsRepository implements DiagnosticsRepository {
   MockDiagnosticsRepository({required this.apiClient});
 
   @override
-  Future<DiagnosticResult> runDiagnosis({File? image, String? text, File? voice, required double budget}) async {
+  Future<DiagnosticResult> runDiagnosis({XFile? image, String? text, XFile? voice, required double budget}) async {
     // Simulate network delay and processing (fusion of image/text/voice)
     await Future.delayed(const Duration(milliseconds: 2500));
 
@@ -96,9 +96,9 @@ class RestDiagnosticsRepository implements DiagnosticsRepository {
 
   @override
   Future<DiagnosticResult> runDiagnosis({
-    File? image,
+    XFile? image,
     String? text,
-    File? voice,
+    XFile? voice,
     required double budget,
   }) async {
     final fields = <String, String>{

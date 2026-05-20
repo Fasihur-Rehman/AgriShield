@@ -9,7 +9,7 @@ import 'core/api/api_client.dart';
 import 'data/repositories/diagnostics_repository.dart';
 
 void main() {
-  final apiClient = ApiClient(baseUrl: 'https://api.agrishield.com');
+  final apiClient = ApiClient(baseUrl: 'http://127.0.0.1:8000');
   final diagnosticsRepo = MockDiagnosticsRepository(apiClient: apiClient);
 
   runApp(
